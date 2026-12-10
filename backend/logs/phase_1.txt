@@ -139,3 +139,366 @@ After implementation, report:
 7. Exact next steps for Stage 2.
 
 Do not proceed to Stage 2 automatically.
+
+
+
+I’ll trace every source-index dependency first, then implement the state, lifecycle, mapping, and compatibility tests as one focused change set.
+
+Search for `camera_count|camera_labels|source\s*-\s*1|range\(1,\s*settings\.camera_count|...`
+
+Read 
+Completed with input: {
+  "path": "D:\\atem-tally\\backend\\app\\config.py"
+}
+
+Read 
+Completed with input: {
+  "path": "D:\\atem-tally\\backend\\app\\atem\\mapping.py"
+}
+
+Read 
+Completed with input: {
+  "path": "D:\\atem-tally\\backend\\app\\atem\\client.py"
+}
+
+Read 
+Completed with input: {
+  "path": "D:\\atem-tally\\backend\\app\\services\\monitor.py"
+}
+
+Read 
+Completed with input: {
+  "path": "D:\\atem-tally\\backend\\main.py"
+}
+
+Read 
+Completed with input: {
+  "path": "D:\\atem-tally\\backend\\app\\models.py"
+}
+
+Read 
+Completed with input: {
+  "path": "D:\\atem-tally\\backend\\app\\routes.py"
+}
+
+Ran terminal command: git -C 'D:\atem-tally' --no-pager status --short
+
+Create Stage 1 todos
+Completed with input: {
+  "description": "Create Stage 1 todos",
+  "query": "INSERT INTO todos (id, title, description, status) VALUES ('stage1-state-mapping', 'Implementing state and mapping', 'Add tally_valid, atomic fail-safe tally clearing, and backward-compatible explicit camera source mapping.', 'in_progress'), ('stage1-lifecycle', 'Correcting monitor lifecycle', 'Retain ATEMClient ownership, disconnect in monitor thread, and asynchronously join during FastAPI shutdown.', 'pending'), ('stage1-tests', 'Adding focused regression tests', 'Cover disconnect/read errors, independent and simultaneous tally flags, sequential and sparse mappings, lifecycle cleanup, and API/WebSocket compatibility.', 'pending'), ('stage1-validation', 'Validating Stage 1 changes', 'Run focused tests, syntax/import/dependency checks, frontend compatibility check, and inspect final diff.', 'pending'); INSERT INTO todo_deps (todo_id, depends_on) VALUES ('stage1-lifecycle', 'stage1-state-mapping'), ('stage1-tests', 'stage1-state-mapping'), ('stage1-tests', 'stage1-lifecycle'), ('stage1-validation', 'stage1-tests');"
+}
+
+Search for `Settings\(`
+
+Search for `MonitorState\(`
+
+Find files matching `backend/tests/**`
+
+The change surface is confirmed: only two backend routes rely on positional labels, and no existing tests constrain behavior. I’ll implement explicit optional `CAMERAS_JSON` mapping with legacy fallback, atomic fail-safe state, and minimal client/thread ownership.
+
+Read , lines 65 to 105
+Completed with input: {
+  "path": "D:\\atem-tally\\README.md",
+  "view_range": [
+    65,
+    105
+  ]
+}
+
+Edit , , , , , , , , , 
+
+Stage 1 code and focused regressions are in place. I’m now validating atomic clearing, sparse mappings, clean monitor shutdown, and unchanged HTTP/WebSocket contracts.
+
+Ran terminal command: $env:PYTHONDONTWRITEBYTECODE='1'; Set-Location -LiteralPath 'D:\atem-tally\backend'; & '.\.venv\Scripts\python.exe' -m unittest discover -s tests -v
+
+Ran terminal command: $env:PYTHONDONTWRITEBYTECODE='1'; & 'D:\atem-tally\backend\.venv\Scripts\python.exe' -c "import ast, pathlib; root=pathlib.Path(r'D:\atem-tally\backend'); files=list(root.glob('*.py'))+list((root/'app').rglob('*.py'))+list((root/'tests').rglob('*.py')); [ast.parse(p.read_text(encoding='utf-8'), filename=str(p)) for p in files]; print(f'Parsed {len(files)} Python files successfully')"
+
+Ran terminal command: & 'D:\atem-tally\backend\.venv\Scripts\python.exe' -m pip check
+
+Ran terminal command: Set-Location -LiteralPath 'D:\atem-tally\frontend'; npm run check
+
+Advance Stage 1 todos
+Completed with input: {
+  "description": "Advance Stage 1 todos",
+  "query": "UPDATE todos SET status='done' WHERE id IN ('stage1-state-mapping','stage1-lifecycle'); UPDATE todos SET status='in_progress' WHERE id='stage1-tests';"
+}
+
+All eight focused tests pass. I’m doing the final diff review now, including whitespace checks, active legacy configuration loading, and confirmation that no positional `source - 1` backend lookup remains.
+
+Ran terminal command: git -C 'D:\atem-tally' --no-pager diff --check; git -C 'D:\atem-tally' --no-pager diff --stat; git -C 'D:\atem-tally' --no-pager status --short
+
+Ran terminal command: $env:PYTHONDONTWRITEBYTECODE='1'; Set-Location -LiteralPath 'D:\atem-tally\backend'; & '.\.venv\Scripts\python.exe' -c "from app.config import load_settings; s=load_settings(); print('camera_sources=' + ','.join(str(c.source) for c in s.cameras)); print('camera_count=' + str(s.camera_count))"
+
+Search for `source\s*-\s*1|camera_labels\[|range\(1,\s*settings\.camera_count`
+
+Ran terminal command: git -C 'D:\atem-tally' --no-pager diff -- backend/app/config.py backend/app/models.py backend/app/atem/mapping.py backend/app/atem/client.py backend/app/services/monitor.py backend/main.py backend/app/routes.py backend/.env.example README.md backend/tests/test_stage1.py
+
+Advance validation todo
+Completed with input: {
+  "description": "Advance validation todo",
+  "query": "UPDATE todos SET status='done' WHERE id='stage1-tests'; UPDATE todos SET status='in_progress' WHERE id='stage1-validation';"
+}
+
+Read skill `python-fact-grounded-coding`
+Completed with input: {"skill":"python-fact-grounded-coding"}
+
+The runtime tests are green; I’m adding editor-level Python diagnostics and signature checks for the changed APIs before closing Stage 1.
+
+Search Tools
+
+pylanceLSP
+Completed with input: {
+  "method": "workspace/diagnostic",
+  "params": {},
+  "workspaceRoot": "D:\\atem-tally"
+}
+
+pylanceImports
+Completed with input: {
+  "workspaceRoot": "D:\\atem-tally"
+}
+
+pylanceInstalledTopLevelModules
+Completed with input: {
+  "pythonPath": "D:\\atem-tally\\backend\\.venv\\Scripts\\python.exe",
+  "workspaceRoot": "D:\\atem-tally"
+}
+
+pylanceTypeAuthoring
+Completed with input: {
+  "command": "checkSignatureCompatibility",
+  "fileUri": "file:///D:/atem-tally/backend/app/services/monitor.py",
+  "line": 9,
+  "character": 4,
+  "workspaceRoot": "D:\\atem-tally"
+}
+
+pylanceTypeAuthoring
+Completed with input: {
+  "command": "checkSignatureCompatibility",
+  "fileUri": "file:///D:/atem-tally/backend/app/atem/mapping.py",
+  "line": 18,
+  "character": 4,
+  "workspaceRoot": "D:\\atem-tally"
+}
+
+Pylance found one existing signal-handler type error in the touched lifecycle file plus unused symbols. I’ll resolve those narrowly, then rerun diagnostics and the regression suite.
+
+Edit , , 
+
+pylanceLSP
+Completed with input: {
+  "method": "workspace/diagnostic",
+  "params": {},
+  "workspaceRoot": "D:\\atem-tally"
+}
+
+Ran terminal command: $env:PYTHONDONTWRITEBYTECODE='1'; Set-Location -LiteralPath 'D:\atem-tally\backend'; & '.\.venv\Scripts\python.exe' -m unittest discover -s tests -v
+
+Ran terminal command: $env:PYTHONDONTWRITEBYTECODE='1'; Set-Location -LiteralPath 'D:\atem-tally\backend'; & '.\.venv\Scripts\python.exe' -c "import main; print(main.app.title); print(len(main.app.routes))"
+
+Ran terminal command: git -C 'D:\atem-tally' --no-pager diff --check
+
+Edit 
+
+pylanceLSP
+Completed with input: {
+  "method": "workspace/diagnostic",
+  "params": {},
+  "workspaceRoot": "D:\\atem-tally"
+}
+
+Ran terminal command: $env:PYTHONDONTWRITEBYTECODE='1'; Set-Location -LiteralPath 'D:\atem-tally\backend'; & '.\.venv\Scripts\python.exe' -m unittest discover -s tests -v
+
+Ran terminal command: git -C 'D:\atem-tally' --no-pager diff --check; git -C 'D:\atem-tally' --no-pager diff --stat; git -C 'D:\atem-tally' --no-pager status --short
+
+Complete Stage 1 validation
+Completed with input: {
+  "description": "Complete Stage 1 validation",
+  "query": "UPDATE todos SET status='done' WHERE id='stage1-validation'; SELECT id, status FROM todos WHERE id LIKE 'stage1-%' ORDER BY created_at;"
+}
+
+Search for `^(class CameraConfig|class Settings|def load_settings|class ATEMClient|    de...`
+
+# Stage 1 Complete
+
+Implemented backend stabilization without adding ESP32 functionality or changing the frontend message format.
+
+## 1. Files Modified
+
+- `client.py`
+- `mapping.py`
+- `config.py`
+- `models.py`
+- `routes.py`
+- `monitor.py`
+- `main.py`
+- `.env.example`
+- `README.md`
+- `test_stage1.py`
+
+## 2. Changes
+
+### Atomic stale-state clearing
+
+`ATEMClient._clear_tally` now clears the complete state in one locked update:
+
+```python
+self.state.update({
+    "connected": connected,
+    "tally_valid": False,
+    "switcher_ip": self.settings.atem_ip or None,
+    "program_source": None,
+    "preview_source": None,
+    "program_label": None,
+    "preview_label": None,
+    "cameras": camera_status(None, None, self.settings),
+    "message": message,
+})
+```
+
+Configured cameras remain present with both flags false.
+
+This is used for:
+
+- ATEM disconnection.
+- Program/Preview read failure.
+- Initial connection failure.
+- Missing `ATEM_IP`.
+
+### `tally_valid`
+
+Added with a default of `False` in `MonitorState`.
+
+Successful reads atomically set:
+
+```python
+"connected": True,
+"tally_valid": True,
+```
+
+Read failures retain `connected=True` but set `tally_valid=False`.
+
+### Monitor lifecycle
+
+`ATEMClient.run`:
+
+- Uses `stop_event.wait(0.25)`.
+- Calls `disconnect()` from the monitor thread in `finally`.
+- Logs disconnect failures explicitly.
+
+`start_monitor` now returns both the `ATEMClient` and thread.
+
+`lifespan`:
+
+- Retains the client on `app.state`.
+- Uses `await asyncio.to_thread(thread.join, 2)`.
+- Logs a timeout if the thread remains alive.
+- Only reports “stopped” when the thread actually stopped.
+
+### Explicit camera mapping
+
+Added `CameraConfig`:
+
+```python
+@dataclass(frozen=True)
+class CameraConfig:
+    source: int
+    label: str
+```
+
+Optional sparse mapping:
+
+```dotenv
+CAMERAS_JSON=[{"source":1,"label":"Camera 1"},{"source":3,"label":"Camera 3"}]
+```
+
+If `CAMERAS_JSON` is absent, existing `CAMERA_COUNT` and `CAMERA_LABELS` behavior remains unchanged.
+
+The active configuration was verified to retain sources:
+
+```text
+1,2,3,4,5,6
+```
+
+### Route compatibility
+
+`create_pairing`, `get_cameras`, and `websocket_camera` now use explicit source lookup instead of `source - 1`.
+
+Existing endpoint URLs and phone payload format remain unchanged.
+
+## 3. Tests Added
+
+`test_stage1.py` covers:
+
+- Disconnected ATEM state clearing.
+- Read-error state clearing.
+- Independent Program and Preview.
+- Simultaneous Program and Preview.
+- Legacy sequential mapping.
+- Sparse source mapping.
+- Monitor stop signaling and PyATEMMax cleanup.
+- `/api/status`.
+- `/api/cameras`.
+- `/api/pairings`.
+- `/ws`.
+- `/ws/camera/{token}`.
+- Rejection of unconfigured sparse sources.
+
+## 4. Validation Results
+
+### Unit tests
+
+```text
+Ran 8 tests in 0.104s
+OK
+```
+
+### Additional checks
+
+- Python syntax: **11 files parsed successfully**
+- FastAPI application import: **passed**
+- Pylance workspace diagnostics: **0 diagnostics**
+- Pylance changed-signature call sites: **compatible**
+- Dependency check: **No broken requirements**
+- TypeScript check: **passed**
+- Git whitespace check: **passed**
+- Active legacy `.env` mapping: **six original sources preserved**
+- Pylance import resolution: **all project imports resolved**
+
+One non-failing warning remains: FastAPI’s current `TestClient` emits a Starlette deprecation warning concerning `httpx`.
+
+## 5. Frontend Compatibility
+
+Preserved:
+
+- No frontend files changed.
+- `/ws/camera/{token}` payload is unchanged.
+- Producer and phone status strings are unchanged.
+- `tally_valid` is additive; existing TypeScript parsing ignores unknown fields.
+- Existing phone pairing remains functional.
+- Existing sequential camera configuration remains functional.
+
+## 6. Remaining Concerns
+
+- No physical ATEM hardware validation was performed.
+- PyATEMMax hardware disconnect/reconnect timing remains unverified.
+- Active `.env` and runtime logs are still tracked; this must be corrected before adding device secrets.
+- The phone interface still does not display BOTH explicitly; intentionally deferred.
+- WebSockets still send unchanged state every 250 ms; intentionally unchanged.
+- No ESP32 functionality was added.
+
+## 7. Exact Stage 2 Steps
+
+1. Exclude active `.env` and runtime logs before introducing device credentials.
+2. Add validated ESP32 device configuration.
+3. Add device protocol Pydantic models.
+4. Add a separate connection-aware device registry.
+5. Implement authenticated `/ws/device/{device_id}`.
+6. Add immediate tally delivery, independent Program/Preview flags, heartbeat, timeout, and duplicate-connection handling.
+7. Add backend protocol tests.
+8. Update BOTH compatibility without redesigning the frontend.
+9. Only then create and test ESP32 firmware.
+
+Stage 2 was not started.
