@@ -19,3 +19,11 @@ class MonitorState(BaseModel):
     preview_label: str | None = None
     cameras: list[CameraStatus] = Field(default_factory=list)
     message: str
+
+
+class NetworkStatus(BaseModel):
+    wifi_ssid: str | None = None
+    wifi_signal_percent: int | None = Field(default=None, ge=0, le=100)
+    wifi_interface: str | None = None
+    app_url: str
+    app_ip: str | None = None

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#20282d">
+  <title>Camera Tally</title>
+  <link rel="stylesheet" href="/static/styles.css?v=2">
+</head>
+<body>
+  <main id="tally" class="tally" data-state="connecting">
+    <header class="tally-head">
+      <div><span class="eyebrow">Camera tally</span><div id="camera-label" class="tally-camera">Connecting</div></div>
+      <span id="connection" class="status-pill">Connecting</span>
+    </header>
+    <section class="tally-center" aria-live="assertive">
+      <div id="state" class="tally-state">CONNECTING</div>
+      <div id="operator" class="tally-operator"></div>
+    </section>
+    <footer id="message" class="tally-message">Connecting to the producer application…</footer>
+  </main>
+  <script type="module" src="/static/dist/camera.js?v=2"></script>
+</body>
+</html>

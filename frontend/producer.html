@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0e1114">
+  <title>Producer · ATEM Tally</title>
+  <link rel="stylesheet" href="/static/styles.css?v=2">
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"></span>ATEM Tally</a>
+      <span id="connection" class="status-pill">Connecting</span>
+    </header>
+    <div class="producer-layout">
+      <section>
+        <div class="program-panel">
+          <span class="eyebrow">Current program output</span>
+          <div id="program" class="program-name">Waiting for ATEM</div>
+          <div class="program-meta"><span>Preview · <strong id="preview">—</strong></span><span>M/E 1</span></div>
+        </div>
+        <div id="cameras" class="camera-grid" aria-live="polite"></div>
+        <p id="message" class="message">Connecting to the backend…</p>
+      </section>
+      <aside class="pairing-panel">
+        <span class="eyebrow">Operator pairing</span>
+        <h2>Issue a camera tally</h2>
+        <p class="helper">Choose the camera and operator, then show the QR code to the operator.</p>
+        <div class="field"><label for="camera">Camera</label><select id="camera"></select></div>
+        <div class="field"><label for="operator">Operator name</label><input id="operator" maxlength="60" placeholder="e.g. Firefly" autocomplete="off"></div>
+        <button id="pair" class="primary" type="button">Generate QR code</button>
+        <div id="qr-result" class="qr-result" hidden>
+          <span class="eyebrow">Scan to open tally</span>
+          <div id="qr"></div>
+          <a id="pair-url" class="pair-url" target="_blank" rel="noreferrer"></a>
+        </div>
+      </aside>
+    </div>
+  </main>
+  <script type="module" src="/static/dist/producer.js?v=2"></script>
+</body>
+</html>

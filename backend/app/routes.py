@@ -12,7 +12,8 @@ from pydantic import BaseModel, Field
 
 from .config import FRONTEND_DIR, Settings
 from .logging_config import logger
-from .models import MonitorState
+from .models import MonitorState, NetworkStatus
+from .services.network import network_status
 from .state import MonitorStateStore, PairingStore
 
 
@@ -32,15 +33,23 @@ def register_routes(
     async def dashboard():
         return FileResponse(FRONTEND_DIR / "index.html")
 
+    @app.get("/producer")
+    async def producer_dashboard():
+        return FileResponse(FRONTEND_DIR / "producer.html")
+
     @app.get("/pair/{token}")
     async def pairing_page(token: str):
         if pairings.find(token) is None:
             raise HTTPException(status_code=404, detail="This pairing is no longer active.")
-        return FileResponse(FRONTEND_DIR / "index.html")
+        return FileResponse(FRONTEND_DIR / "camera.html")
 
     @app.get("/api/status", response_model=MonitorState)
     async def get_status():
         return state.snapshot()
+
+    @app.get("/api/network", response_model=NetworkStatus)
+    def get_network_status(request: Request):
+        return network_status(settings.public_base_url, str(request.base_url))
 
     @app.post("/api/pairings")
     async def create_pairing(request: Request, pairing: PairingRequest):
