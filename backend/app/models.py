@@ -1,6 +1,8 @@
 from __future__ import annotations
 
-from pydantic import BaseModel, Field
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class CameraStatus(BaseModel):
@@ -28,3 +30,39 @@ class NetworkStatus(BaseModel):
     wifi_interface: str | None = None
     app_url: str
     app_ip: str | None = None
+
+
+TallyState = Literal["disconnected", "both", "program", "preview", "off"]
+
+
+class DeviceTallyMessage(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    type: Literal["tally"] = "tally"
+    version: Literal[1] = 1
+    sequence: int = Field(ge=1)
+    device_id: str
+    source: int = Field(ge=1)
+    camera_label: str
+    atem_connected: bool
+    tally_valid: bool
+    program: bool
+    preview: bool
+    state: TallyState
+
+
+class DeviceHeartbeat(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    type: Literal["heartbeat"]
+    version: Literal[1]
+    sequence: int = Field(ge=1)
+    uptime_ms: int = Field(ge=0)
+
+
+class DeviceHeartbeatAck(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    type: Literal["heartbeat_ack"] = "heartbeat_ack"
+    version: Literal[1] = 1
+    sequence: int = Field(ge=1)

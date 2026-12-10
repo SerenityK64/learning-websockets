@@ -14,12 +14,13 @@ from app.config import FRONTEND_DIR, load_settings
 from app.logging_config import configure_logging, logger
 from app.routes import register_routes
 from app.services.monitor import start_monitor
-from app.state import MonitorStateStore, PairingStore
+from app.state import DeviceRegistry, MonitorStateStore, PairingStore
 
 settings = load_settings()
 configure_logging(settings.log_level)
 state = MonitorStateStore(settings.atem_ip or None)
 pairings = PairingStore()
+devices = DeviceRegistry(settings.devices)
 stop_event = threading.Event()
 
 SignalHandler: TypeAlias = (
@@ -68,6 +69,7 @@ async def lifespan(app: FastAPI):
 	previous_handlers = _install_shutdown_logging()
 	monitor_client, monitor_thread = start_monitor(settings, state, stop_event)
 	app.state.atem_client = monitor_client
+	app.state.device_registry = devices
 	logger.info("ATEM Tally started")
 	try:
 		yield
@@ -99,6 +101,6 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="ATEM Tally", lifespan=lifespan)
 app.mount("/static", StaticFiles(directory=FRONTEND_DIR), name="static")
-register_routes(app, state, settings, pairings)
+register_routes(app, state, settings, pairings, devices)
 
 __all__ = ["app"]

@@ -102,6 +102,26 @@ CAMERAS_JSON=[{"source":1,"label":"Camera 1"},{"source":3,"label":"Camera 3"}]
 
 Open `http://localhost:8001` (or `http://127.0.0.1:8001`) on the computer running the application. From a phone on the same Wi-Fi, open `http://COMPUTER-WIFI-IP:8001`.
 
+## ESP32 Backend Protocol
+
+ESP32 devices use a dedicated WebSocket endpoint and do not use phone pairing
+tokens. Configure devices only in the untracked `backend/.env` file:
+
+```env
+ESP32_DEVICES_JSON=[{"device_id":"esp32-01","token":"REPLACE_WITH_SECRET","source":2}]
+ESP32_HEARTBEAT_INTERVAL_SECONDS=5
+ESP32_DEVICE_TIMEOUT_SECONDS=15
+```
+
+Connect to `/ws/device/{device_id}` with an
+`Authorization: Bearer <device-token>` header. The server immediately sends a
+versioned full tally message containing independent `program` and `preview`
+booleans. Devices must send a version 1 heartbeat with an increasing positive
+sequence number at the configured interval. The server acknowledges valid
+heartbeats and disconnects a device after the configured timeout.
+
+Do not expose the FastAPI port to the public internet or commit device tokens.
+
 ## Frontend Development
 
 The frontend uses framework-free TypeScript. It does not use Angular, React, a bundler, or a browser runtime library. The compiled JavaScript in `frontend/dist` is committed so Node.js is not required to run the application.

@@ -13,7 +13,7 @@ from app.atem.mapping import camera_status
 from app.config import CameraConfig, Settings, load_settings
 from app.routes import register_routes
 from app.services.monitor import start_monitor
-from app.state import MonitorStateStore, PairingStore
+from app.state import DeviceRegistry, MonitorStateStore, PairingStore
 
 
 def settings(cameras: tuple[CameraConfig, ...] | None = None) -> Settings:
@@ -217,8 +217,15 @@ class APICompatibilityTests(unittest.TestCase):
             "message": "Connected",
         })
         self.pairings = PairingStore()
+        self.devices = DeviceRegistry(self.settings.devices)
         app = FastAPI()
-        register_routes(app, self.state, self.settings, self.pairings)
+        register_routes(
+            app,
+            self.state,
+            self.settings,
+            self.pairings,
+            self.devices,
+        )
         self.client = TestClient(app)
 
     def tearDown(self) -> None:

@@ -179,3 +179,603 @@ Report:
 Do not start ESP32 firmware, RGB LED support, or redesign the frontend in this stage.
 
 Do not rewrite working components unnecessarily. Make the smallest reliable change set.
+
+
+
+
+I’ll first verify the latest Stage 1 code, tracked secret/log files, and all current route/state/config call sites before designing the smallest device-specific addition.
+
+Read 
+Completed with input: {
+  "path": "D:\\atem-tally\\.gitignore"
+}
+
+Read 
+Completed with input: {
+  "path": "D:\\atem-tally\\backend\\app\\config.py"
+}
+
+Read 
+Completed with input: {
+  "path": "D:\\atem-tally\\backend\\app\\models.py"
+}
+
+Read 
+Completed with input: {
+  "path": "D:\\atem-tally\\backend\\app\\state.py"
+}
+
+Read 
+Completed with input: {
+  "path": "D:\\atem-tally\\backend\\app\\routes.py"
+}
+
+Read 
+Completed with input: {
+  "path": "D:\\atem-tally\\backend\\main.py"
+}
+
+Read 
+Completed with input: {
+  "path": "D:\\atem-tally\\backend\\.env.example"
+}
+
+Read , lines 1 to 280
+Completed with input: {
+  "path": "D:\\atem-tally\\backend\\tests\\test_stage1.py",
+  "view_range": [
+    1,
+    280
+  ]
+}
+
+Ran terminal command: git -C 'D:\atem-tally' --no-pager status --short; git -C 'D:\atem-tally' --no-pager ls-files -- 'backend/.env' 'backend/logs/*' '.env' '*.log'
+
+Search for `register_routes\(|MonitorStateStore|PairingStore|tally_valid|Settings\(|start...`
+
+Create Stage 2 todos
+Completed with input: {
+  "description": "Create Stage 2 todos",
+  "query": "INSERT INTO todos (id, title, description, status) VALUES ('stage2-hygiene-config', 'Securing configuration hygiene', 'Exclude and untrack active environment/log files; add validated secret-safe device configuration.', 'in_progress'), ('stage2-registry-protocol', 'Building device registry protocol', 'Add thread-safe connection-aware device registry and versioned ESP32 protocol models.', 'pending'), ('stage2-websocket', 'Implementing device WebSocket', 'Add authenticated device WebSocket with initial tally, changed updates, heartbeat, timeout, and reconnect safety.', 'pending'), ('stage2-tests', 'Testing device integration', 'Add focused authentication, state, heartbeat, timeout, reconnect, cleanup, and compatibility tests.', 'pending'), ('stage2-validation', 'Validating Stage 2 changes', 'Run all tests, syntax/import checks, Pylance diagnostics, TypeScript check, diff checks, and final review.', 'pending'); INSERT INTO todo_deps (todo_id, depends_on) VALUES ('stage2-registry-protocol','stage2-hygiene-config'), ('stage2-websocket','stage2-registry-protocol'), ('stage2-tests','stage2-websocket'), ('stage2-validation','stage2-tests');"
+}
+
+The latest code has no device backend yet, and `.env` plus the entire runtime log folder are still tracked. I’ll add secret-safe validated settings and an independent connection-aware registry first, without touching active configuration values.
+
+Edit , , , , , 
+
+Validated device settings and the registry are now isolated from browser state. Next I’ll add the authenticated header-based endpoint with full-state change delivery, strict heartbeat parsing, timeout handling, and connection-generation cleanup.
+
+Edit , 
+
+The endpoint now authenticates before acceptance, sends a complete initial snapshot, preserves BOTH, and uses connection IDs to isolate reconnect cleanup. I’ll add focused protocol and registry tests next, including real TestClient header handshakes and heartbeat timeout behavior.
+
+Edit 
+
+Ran terminal command: $env:PYTHONDONTWRITEBYTECODE='1'; Set-Location -LiteralPath 'D:\atem-tally\backend'; & '.\.venv\Scripts\python.exe' -m unittest discover -s tests -v
+Tool execution failed with exit code 1
+
+Ran terminal command: $env:PYTHONDONTWRITEBYTECODE='1'; & 'D:\atem-tally\backend\.venv\Scripts\python.exe' -c "import ast, pathlib; root=pathlib.Path(r'D:\atem-tally\backend'); files=list(root.glob('*.py'))+list((root/'app').rglob('*.py'))+list((root/'tests').rglob('*.py')); [ast.parse(p.read_text(encoding='utf-8'), filename=str(p)) for p in files]; print(f'Parsed {len(files)} Python files successfully')"
+
+Advance Stage 2 todos
+Completed with input: {
+  "description": "Advance Stage 2 todos",
+  "query": "UPDATE todos SET status='done' WHERE id IN ('stage2-hygiene-config','stage2-registry-protocol','stage2-websocket'); UPDATE todos SET status='in_progress' WHERE id='stage2-tests';"
+}
+
+The first full run exposed a test-harness timing issue: its default 150 ms timeout was shorter than the 250 ms state poll, so the replacement connection expired while the test waited on the old socket. Production defaults are 15 seconds; I’ll correct the test timing and rerun.
+
+Edit 
+
+Ran terminal command: $env:PYTHONDONTWRITEBYTECODE='1'; Set-Location -LiteralPath 'D:\atem-tally\backend'; & '.\.venv\Scripts\python.exe' -m unittest discover -s tests -v
+
+All 28 tests now pass, including duplicate replacement and timeout paths. I’m tightening the final hygiene scope to untrack only the active environment and rotating runtime log—not unrelated reports stored nearby—then I’ll run Pylance and full validation.
+
+Edit , , , 
+
+Ran terminal command: $envExistsBefore = Test-Path -LiteralPath 'D:\atem-tally\backend\.env'; $logExistsBefore = Test-Path -LiteralPath 'D:\atem-tally\backend\logs\atem-tally.log'; git -C 'D:\atem-tally' rm --cached -- 'backend/.env' 'backend/logs/atem-tally.log'; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; $envExistsAfter = Test-Path -LiteralPath 'D:\atem-tally\backend\.env'; $logExistsAfter = Test-Path -LiteralPath 'D:\atem-tally\backend\logs\atem-tally.log'; Write-Output "env_preserved=$($envExistsBefore -and $envExistsAfter)"; Write-Output "log_preserved=$($logExistsBefore -and $logExistsAfter)"; git -C 'D:\atem-tally' check-ignore -v 'backend/.env' 'backend/logs/atem-tally.log'
+
+pylanceLSP
+Completed with input: {
+  "method": "workspace/diagnostic",
+  "params": {},
+  "workspaceRoot": "D:\\atem-tally"
+}
+
+pylanceImports
+Completed with input: {
+  "workspaceRoot": "D:\\atem-tally"
+}
+
+Ran terminal command: $env:PYTHONDONTWRITEBYTECODE='1'; Set-Location -LiteralPath 'D:\atem-tally\backend'; & '.\.venv\Scripts\python.exe' -m unittest discover -s tests -v
+
+Ran terminal command: & 'D:\atem-tally\backend\.venv\Scripts\python.exe' -m pip check
+
+Ran terminal command: Set-Location -LiteralPath 'D:\atem-tally\frontend'; npm run check
+
+Runtime validation is green; Pylance found only two test-helper optional-access errors. I’ll fix those and strengthen heartbeat sequence validation to reject replayed or non-increasing sequence numbers.
+
+Edit , 
+
+Edit 
+
+pylanceLSP
+Completed with input: {
+  "method": "workspace/diagnostic",
+  "params": {},
+  "workspaceRoot": "D:\\atem-tally"
+}
+
+Ran terminal command: $env:PYTHONDONTWRITEBYTECODE='1'; Set-Location -LiteralPath 'D:\atem-tally\backend'; & '.\.venv\Scripts\python.exe' -m unittest discover -s tests -v
+
+Ran terminal command: $env:PYTHONDONTWRITEBYTECODE='1'; & 'D:\atem-tally\backend\.venv\Scripts\python.exe' -c "import ast, pathlib; root=pathlib.Path(r'D:\atem-tally\backend'); files=list(root.glob('*.py'))+list((root/'app').rglob('*.py'))+list((root/'tests').rglob('*.py')); [ast.parse(p.read_text(encoding='utf-8'), filename=str(p)) for p in files]; print(f'Parsed {len(files)} Python files successfully')"
+
+Ran terminal command: $env:PYTHONDONTWRITEBYTECODE='1'; Set-Location -LiteralPath 'D:\atem-tally\backend'; & '.\.venv\Scripts\python.exe' -c "import main; print(main.app.title); print(any(getattr(route, 'path', None) == '/ws/device/{device_id}' for route in main.app.routes))"
+
+Advance Stage 2 testing
+Completed with input: {
+  "description": "Advance Stage 2 testing",
+  "query": "UPDATE todos SET status='done' WHERE id='stage2-tests'; UPDATE todos SET status='in_progress' WHERE id='stage2-validation';"
+}
+
+All 29 backend tests pass, Pylance reports no diagnostics, and the live application imports the new route. I’m performing the final source/diff review now, including staged untracking verification without displaying any active configuration contents.
+
+Read 
+Completed with input: {
+  "path": "D:\\atem-tally\\backend\\app\\config.py"
+}
+
+Read 
+Completed with input: {
+  "path": "D:\\atem-tally\\backend\\app\\models.py"
+}
+
+Read 
+Completed with input: {
+  "path": "D:\\atem-tally\\backend\\app\\state.py"
+}
+
+Read , lines 1 to 360
+Completed with input: {
+  "path": "D:\\atem-tally\\backend\\app\\routes.py",
+  "view_range": [
+    1,
+    360
+  ]
+}
+
+Read 
+Completed with input: {
+  "path": "D:\\atem-tally\\backend\\main.py"
+}
+
+Read 
+Completed with input: {
+  "path": "D:\\atem-tally\\backend\\.env.example"
+}
+
+Read 
+Completed with input: {
+  "path": "D:\\atem-tally\\.gitignore"
+}
+
+Ran terminal command: git -C 'D:\atem-tally' --no-pager diff --check; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; git -C 'D:\atem-tally' --no-pager diff --cached --check; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; git -C 'D:\atem-tally' --no-pager diff --stat; git -C 'D:\atem-tally' --no-pager diff --cached --stat; git -C 'D:\atem-tally' --no-pager status --short; Write-Output 'tracked-sensitive-files:'; git -C 'D:\atem-tally' --no-pager ls-files -- 'backend/.env' 'backend/logs/*.log*'
+
+Search for `^def register_routes|^class DeviceRegistry|^class DeviceConfig|^class DeviceT...`
+
+Final review caught an unexpected hygiene regression: the new ignore patterns had become commented, leaving the preserved local files visible as untracked. I’ll restore the active patterns and verify Git ignores them while their staged tracked copies remain removed.
+
+Edit 
+
+Ran terminal command: git -C 'D:\atem-tally' check-ignore -v 'backend/.env' 'backend/logs/atem-tally.log'; git -C 'D:\atem-tally' --no-pager status --short; Write-Output 'tracked-sensitive-files:'; git -C 'D:\atem-tally' --no-pager ls-files -- 'backend/.env' 'backend/logs/*.log*'; Write-Output "env_exists=$(Test-Path -LiteralPath 'D:\atem-tally\backend\.env')"; Write-Output "log_exists=$(Test-Path -LiteralPath 'D:\atem-tally\backend\logs\atem-tally.log')"
+
+Read , lines 340 to 430
+Completed with input: {
+  "path": "D:\\atem-tally\\backend\\app\\routes.py",
+  "view_range": [
+    340,
+    430
+  ]
+}
+
+pylanceTypeAuthoring
+Completed with input: {
+  "command": "checkSignatureCompatibility",
+  "fileUri": "file:///D:/atem-tally/backend/app/routes.py",
+  "line": 91,
+  "character": 4,
+  "workspaceRoot": "D:\\atem-tally"
+}
+
+Read 
+Completed with input: {
+  "path": "D:\\atem-tally\\.gitignore"
+}
+
+The ignore rules were explicitly undone after I restored them, so I won’t override that action. I need your decision on how to complete the required Git hygiene.
+
+Ask User
+Completed with input: {
+  "message": "The `.gitignore` rules for `.env` and runtime logs were undone after being added. The files are safely untracked from the index and still exist locally, but without ignore rules they appear as untracked. How should I proceed?",
+  "requestedSchema": {
+    "properties": {
+      "gitHygieneChoice": {
+        "type": "string",
+        "title": "Git hygiene choice",
+        "oneOf": [
+          {
+            "const": "restore_rules",
+            "title": "Restore `.env` and `*.log*` ignore rules (recommended)"
+          },
+          {
+            "const": "leave_untracked",
+            "title": "Leave the files untracked but visible in Git status"
+          },
+          {
+            "const": "abort_hygiene",
+            "title": "Undo the staged removals and leave Git tracking unchanged"
+          }
+        ],
+        "default": "restore_rules"
+      }
+    }
+  }
+}
+
+I’ll leave the ignore rules commented as requested while keeping the active files removed from Git’s tracked index and preserved locally. I’m adding the last two edge cases—ATEM unavailable and whitespace-only tokens—before final validation.
+
+Edit 
+
+Ran terminal command: $env:PYTHONDONTWRITEBYTECODE='1'; Set-Location -LiteralPath 'D:\atem-tally\backend'; & '.\.venv\Scripts\python.exe' -m unittest discover -s tests -v
+
+pylanceLSP
+Completed with input: {
+  "method": "workspace/diagnostic",
+  "params": {},
+  "workspaceRoot": "D:\\atem-tally"
+}
+
+Ran terminal command: $env:PYTHONDONTWRITEBYTECODE='1'; & 'D:\atem-tally\backend\.venv\Scripts\python.exe' -c "import ast, pathlib; root=pathlib.Path(r'D:\atem-tally\backend'); files=list(root.glob('*.py'))+list((root/'app').rglob('*.py'))+list((root/'tests').rglob('*.py')); [ast.parse(p.read_text(encoding='utf-8'), filename=str(p)) for p in files]; print(f'Parsed {len(files)} Python files successfully')"
+
+Ran terminal command: git -C 'D:\atem-tally' --no-pager diff --check; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; git -C 'D:\atem-tally' --no-pager diff --cached --check; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; git -C 'D:\atem-tally' --no-pager status --short; Write-Output 'tracked-sensitive-files:'; git -C 'D:\atem-tally' --no-pager ls-files -- 'backend/.env' 'backend/logs/*.log*'; Write-Output "env_exists=$(Test-Path -LiteralPath 'D:\atem-tally\backend\.env')"; Write-Output "log_exists=$(Test-Path -LiteralPath 'D:\atem-tally\backend\logs\atem-tally.log')"
+
+Complete Stage 2 workflow
+Completed with input: {
+  "description": "Complete Stage 2 workflow",
+  "query": "UPDATE todos SET status='done' WHERE id='stage2-validation'; SELECT id, status FROM todos WHERE id LIKE 'stage2-%' ORDER BY created_at;"
+}
+
+Search for `^(class DeviceConfig|class Settings|def load_settings|class DeviceTallyMessag...`
+
+# Stage 2 Complete
+
+Dedicated authenticated ESP32 backend WebSocket support is implemented. No firmware or frontend redesign was added.
+
+## 1. Files Changed
+
+- `.gitignore`
+- `README.md`
+- `.env.example`
+- `config.py`
+- `models.py`
+- `state.py`
+- `routes.py`
+- `main.py`
+- `test_stage1.py`
+- `test_stage2_devices.py`
+
+Git index changes:
+
+- `backend/.env` untracked from Git but preserved locally.
+- `backend/logs/atem-tally.log` untracked from Git but preserved locally.
+
+Per your instruction, the corresponding `.gitignore` rules remain commented. Consequently, these local files still appear as untracked and could be accidentally staged.
+
+## 2. Device Configuration
+
+`DeviceConfig` adds:
+
+- Device ID.
+- Secret token hidden from dataclass representations.
+- Server-controlled camera source.
+
+Supported settings:
+
+```dotenv
+ESP32_DEVICES_JSON=[{"device_id":"esp32-01","token":"REPLACE_WITH_SECRET","source":2}]
+ESP32_HEARTBEAT_INTERVAL_SECONDS=5
+ESP32_DEVICE_TIMEOUT_SECONDS=15
+```
+
+Validation covers:
+
+- Duplicate device IDs.
+- Duplicate tokens.
+- Empty and whitespace-only tokens.
+- Empty device IDs.
+- Invalid/unconfigured camera sources.
+- Positive heartbeat values.
+- Timeout strictly greater than twice the heartbeat interval.
+
+No active configuration was overwritten.
+
+## 3. Device Registry
+
+`DeviceRegistry` is independent from browser tally and phone pairing state.
+
+It tracks:
+
+- Device ID.
+- Assigned source.
+- Connection status.
+- Monotonic last-heartbeat time.
+- Connection timestamp.
+- Current connection ID.
+- Remote address.
+
+A new connection replaces the current connection ID. Cleanup from an older socket cannot disconnect the newer socket.
+
+Tokens are never stored in registry status.
+
+## 4. WebSocket Protocol
+
+Endpoint:
+
+```text
+/ws/device/{device_id}
+```
+
+Authentication:
+
+```http
+Authorization: Bearer <device-token>
+```
+
+Authentication occurs before `websocket.accept()` and uses `secrets.compare_digest`.
+
+The TestClient handshake verified that Starlette/FastAPI provides WebSocket request headers.
+
+### Initial and changed tally message
+
+Implemented through `DeviceTallyMessage`:
+
+```json
+{
+  "type": "tally",
+  "version": 1,
+  "sequence": 1,
+  "device_id": "esp32-01",
+  "source": 2,
+  "camera_label": "Center_2",
+  "atem_connected": true,
+  "tally_valid": true,
+  "program": false,
+  "preview": true,
+  "state": "preview"
+}
+```
+
+The full message is sent immediately after authentication and whenever tally state changes.
+
+Derived states:
+
+- `disconnected`
+- `both`
+- `program`
+- `preview`
+- `off`
+
+`program` and `preview` remain independent. BOTH is not reduced.
+
+### Heartbeat
+
+Device request:
+
+```json
+{
+  "type": "heartbeat",
+  "version": 1,
+  "sequence": 17,
+  "uptime_ms": 184200
+}
+```
+
+Server acknowledgement:
+
+```json
+{
+  "type": "heartbeat_ack",
+  "version": 1,
+  "sequence": 17
+}
+```
+
+Validation rejects:
+
+- Wrong message type.
+- Wrong protocol version.
+- Non-positive sequence numbers.
+- Replayed/non-increasing sequences.
+- Negative uptime.
+- Additional unexpected fields.
+- Malformed JSON structures.
+
+Close codes:
+
+- `1002`: invalid protocol message.
+- `1008`: authentication failure.
+- `1011`: server/configuration failure.
+- `4001`: heartbeat timeout.
+- `4002`: connection replaced.
+
+## 5. Security Measures
+
+- No query-string credentials.
+- Constant-time token comparison.
+- Unknown devices rejected before acceptance.
+- Tokens excluded from representations and logs.
+- Device source determined only by server configuration.
+- No device status endpoint exposes credentials.
+- No raw invalid messages are logged.
+- Duplicate connections use generation-safe cleanup.
+- No new runtime dependency was introduced.
+- Active `.env` and runtime log are no longer tracked.
+
+## 6. Compatibility
+
+Preserved:
+
+- `GET /api/status`
+- `GET /api/cameras`
+- `POST /api/pairings`
+- `WS /ws`
+- `WS /ws/camera/{token}`
+- Producer dashboard behavior.
+- Phone message format.
+- Existing camera pairing.
+- Existing ATEM monitoring.
+
+No frontend source files changed. TypeScript validation passed.
+
+## 7. Tests and Validation
+
+### Backend tests
+
+```text
+Ran 31 tests in 0.838s
+OK
+```
+
+Coverage includes:
+
+- Valid authentication.
+- Invalid token.
+- Unknown device.
+- Header-based authentication.
+- Initial tally.
+- Program.
+- Preview.
+- BOTH.
+- OFF.
+- ATEM unavailable.
+- Invalid tally state.
+- Changed-state delivery.
+- Heartbeat acknowledgement.
+- Invalid heartbeat.
+- Replayed sequence.
+- Heartbeat timeout.
+- Reconnection.
+- Duplicate connection replacement.
+- Older connection cleanup.
+- Secret-safe configuration.
+- Existing producer WebSocket.
+- Existing phone WebSocket.
+- Stage 1 ATEM lifecycle and mapping behavior.
+
+### Other checks
+
+- Python syntax: **12 files parsed successfully**
+- Pylance diagnostics: **0**
+- Changed `register_routes` call sites: **all compatible**
+- Application import and device-route registration: **passed**
+- Dependency check: **passed**
+- TypeScript check: **passed**
+- `git diff --check`: **passed**
+- Staged diff check: **passed**
+- Tracked sensitive-file query: **empty**
+
+One non-failing warning remains from Starlette concerning future `TestClient`/`httpx` compatibility.
+
+No physical ATEM or ESP32 hardware verification was performed.
+
+## 8. Limitations
+
+- Device registry is in memory and resets when the backend restarts.
+- Device assignment requires a backend restart after `.env` changes.
+- Plain `ws://` is appropriate only for a trusted LAN; use TLS for untrusted networks.
+- Firmware must independently use the configured five-second heartbeat interval.
+- There is currently no producer UI for device status or mapping.
+- Because ignore rules remain commented per your instruction, local `.env` and log files appear untracked and remain vulnerable to accidental `git add`.
+
+## 9. Manual Testing
+
+### Configure one device
+
+Edit the local untracked `backend/.env`:
+
+```dotenv
+ESP32_DEVICES_JSON=[{"device_id":"esp32-01","token":"YOUR_RANDOM_SECRET","source":2}]
+ESP32_HEARTBEAT_INTERVAL_SECONDS=5
+ESP32_DEVICE_TIMEOUT_SECONDS=15
+```
+
+Use a configured camera source.
+
+### Start the backend
+
+```bash
+cd backend
+python -m uvicorn main:app --host 0.0.0.0 --port 8001
+```
+
+### Connect a WebSocket test client
+
+Connect to:
+
+```text
+ws://MAC-WIFI-IP:8001/ws/device/esp32-01
+```
+
+Include:
+
+```http
+Authorization: Bearer YOUR_RANDOM_SECRET
+```
+
+Expected immediately:
+
+```json
+{
+  "type": "tally",
+  "version": 1,
+  "sequence": 1,
+  "device_id": "esp32-01"
+}
+```
+
+The complete message also contains source, label, connection validity, independent flags, and derived state.
+
+### Send heartbeat
+
+```json
+{
+  "type": "heartbeat",
+  "version": 1,
+  "sequence": 1,
+  "uptime_ms": 1000
+}
+```
+
+Expected:
+
+```json
+{
+  "type": "heartbeat_ack",
+  "version": 1,
+  "sequence": 1
+}
+```
+
+Increment the sequence for every heartbeat.
+
+### Verify tally behavior
+
+1. Put the assigned camera on Preview: expect `preview=true`.
+2. Put it on Program: expect `program=true`.
+3. Put it on both: expect both booleans true and `state="both"`.
+4. Remove it from both: expect `state="off"`.
+5. Disconnect/disable ATEM state: expect `state="disconnected"`.
+6. Stop heartbeats: expect closure with code `4001` after 15 seconds.
+7. Open a second connection using the same device ID: expect the first to close with `4002`.
+8. Verify `/producer` and an existing phone pairing still operate normally.
+
+No ESP32 firmware or RGB functionality was started.
