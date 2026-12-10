@@ -1,0 +1,138 @@
+2026-12-11 01:23:35,861 INFO atem_monitor: ATEM Tally started
+2026-12-11 01:23:35,861 INFO app.atem.client: Connecting to ATEM at 192.168.10.240
+2026-12-11 01:23:35,862 INFO ATEMConnectionManager: Starting connection with ATEM switcher on 192.168.10.240
+2026-12-11 01:23:35,862 INFO ATEMConnectionManager: Connecting for the first time
+2026-12-11 01:23:35,863 INFO ATEMsocket: Connecting to 192.168.10.240:9910
+2026-12-11 01:23:35,863 INFO ATEMConnectionManager: Sending HELLO packet
+2026-12-11 01:23:35,868 INFO ATEMConnectionManager: Connected to switcher
+2026-12-11 01:23:35,872 WARNING ATEMConnectionManager: Received UNKNOWN command: [DHVm]
+2026-12-11 01:23:35,872 WARNING ATEMConnectionManager: Received UNKNOWN command: [DHVm]
+2026-12-11 01:23:35,873 WARNING ATEMConnectionManager: Received UNKNOWN command: [DHVm]
+2026-12-11 01:23:35,873 WARNING ATEMConnectionManager: Received UNKNOWN command: [DHVm]
+2026-12-11 01:23:35,873 WARNING ATEMConnectionManager: Received UNKNOWN command: [DHVm]
+2026-12-11 01:23:35,873 WARNING ATEMConnectionManager: Received UNKNOWN command: [DHVm]
+2026-12-11 01:23:35,873 WARNING ATEMConnectionManager: Received UNKNOWN command: [DHVm]
+2026-12-11 01:23:35,873 WARNING ATEMConnectionManager: Received UNKNOWN command: [DHVm]
+2026-12-11 01:23:35,874 WARNING ATEMConnectionManager: Received UNKNOWN command: [DHVm]
+2026-12-11 01:23:35,874 WARNING ATEMConnectionManager: Received UNKNOWN command: [DHVm]
+2026-12-11 01:23:35,874 WARNING ATEMConnectionManager: Received UNKNOWN command: [DHVm]
+2026-12-11 01:23:35,874 WARNING ATEMConnectionManager: Received UNKNOWN command: [DHVm]
+2026-12-11 01:23:35,874 WARNING ATEMConnectionManager: Received UNKNOWN command: [DHVm]
+2026-12-11 01:23:35,874 WARNING ATEMConnectionManager: Received UNKNOWN command: [DHVm]
+2026-12-11 01:23:35,875 WARNING ATEMConnectionManager: Received UNKNOWN command: [DHVm]
+2026-12-11 01:23:35,875 WARNING ATEMConnectionManager: Received UNKNOWN command: [DHVm]
+2026-12-11 01:23:35,875 WARNING ATEMConnectionManager: Received UNKNOWN command: [DHVm]
+2026-12-11 01:23:35,875 WARNING ATEMConnectionManager: Received UNKNOWN command: [DHVm]
+2026-12-11 01:23:35,875 WARNING ATEMConnectionManager: Received UNKNOWN command: [TcLk]
+2026-12-11 01:23:35,881 WARNING ATEMConnectionManager: UNKNOWN ATEMMultiViewerLayouts 12 - processing [MvPr]
+2026-12-11 01:23:35,881 WARNING ATEMConnectionManager: Received UNKNOWN command: [SaMw]
+2026-12-11 01:23:35,882 WARNING ATEMConnectionManager: Received UNKNOWN command: [SaMw]
+2026-12-11 01:23:35,882 WARNING ATEMConnectionManager: Received UNKNOWN command: [SaMw]
+2026-12-11 01:23:35,883 WARNING ATEMConnectionManager: Received UNKNOWN command: [SaMw]
+2026-12-11 01:23:35,883 WARNING ATEMConnectionManager: Received UNKNOWN command: [SaMw]
+2026-12-11 01:23:35,883 WARNING ATEMConnectionManager: Received UNKNOWN command: [SaMw]
+2026-12-11 01:23:35,884 WARNING ATEMConnectionManager: Received UNKNOWN command: [SaMw]
+2026-12-11 01:23:35,884 WARNING ATEMConnectionManager: Received UNKNOWN command: [SaMw]
+2026-12-11 01:23:35,884 WARNING ATEMConnectionManager: Received UNKNOWN command: [SaMw]
+2026-12-11 01:23:35,884 WARNING ATEMConnectionManager: Received UNKNOWN command: [SaMw]
+2026-12-11 01:23:35,893 WARNING ATEMConnectionManager: UNKNOWN ATEMClipBanks 2 - processing [MPAS]
+2026-12-11 01:23:35,896 WARNING ATEMConnectionManager: Received UNKNOWN command: [MPfM]
+2026-12-11 01:23:35,898 WARNING ATEMConnectionManager: Received UNKNOWN command: [MPfM]
+2026-12-11 01:23:35,899 WARNING ATEMConnectionManager: Received UNKNOWN command: [MPfM]
+2026-12-11 01:23:35,901 WARNING ATEMConnectionManager: Received UNKNOWN command: [MPfM]
+2026-12-11 01:23:35,902 WARNING ATEMConnectionManager: Received UNKNOWN command: [MPfM]
+2026-12-11 01:23:35,903 WARNING ATEMConnectionManager: Received UNKNOWN command: [MPfM]
+2026-12-11 01:23:35,904 WARNING ATEMConnectionManager: Received UNKNOWN command: [MPfM]
+2026-12-11 01:23:35,906 WARNING ATEMConnectionManager: Received UNKNOWN command: [MPfM]
+2026-12-11 01:23:35,907 WARNING ATEMConnectionManager: Received UNKNOWN command: [MPfM]
+2026-12-11 01:23:35,909 WARNING ATEMConnectionManager: Received UNKNOWN command: [MPfM]
+2026-12-11 01:23:35,925 WARNING ATEMConnectionManager: UNKNOWN lens feature (2)
+2026-12-11 01:23:35,925 WARNING ATEMConnectionManager: UNKNOWN camera feature (16)
+2026-12-11 01:23:35,925 WARNING ATEMConnectionManager: UNKNOWN camera feature (13)
+2026-12-11 01:23:35,927 WARNING ATEMConnectionManager: UNKNOWN chip feature (3)
+2026-12-11 01:23:35,928 WARNING ATEMConnectionManager: UNKNOWN lens feature (2)
+2026-12-11 01:23:35,928 WARNING ATEMConnectionManager: UNKNOWN camera feature (16)
+2026-12-11 01:23:35,929 WARNING ATEMConnectionManager: UNKNOWN camera feature (13)
+2026-12-11 01:23:35,929 WARNING ATEMConnectionManager: UNKNOWN chip feature (3)
+2026-12-11 01:23:35,930 WARNING ATEMConnectionManager: UNKNOWN lens feature (2)
+2026-12-11 01:23:35,930 WARNING ATEMConnectionManager: UNKNOWN camera feature (16)
+2026-12-11 01:23:35,931 WARNING ATEMConnectionManager: UNKNOWN camera feature (13)
+2026-12-11 01:23:35,932 WARNING ATEMConnectionManager: UNKNOWN chip feature (3)
+2026-12-11 01:23:35,932 WARNING ATEMConnectionManager: UNKNOWN lens feature (2)
+2026-12-11 01:23:35,933 WARNING ATEMConnectionManager: UNKNOWN camera feature (16)
+2026-12-11 01:23:35,934 WARNING ATEMConnectionManager: UNKNOWN camera feature (13)
+2026-12-11 01:23:35,935 WARNING ATEMConnectionManager: UNKNOWN chip feature (3)
+2026-12-11 01:23:35,935 WARNING ATEMConnectionManager: UNKNOWN lens feature (2)
+2026-12-11 01:23:35,935 WARNING ATEMConnectionManager: UNKNOWN camera feature (16)
+2026-12-11 01:23:35,936 WARNING ATEMConnectionManager: UNKNOWN camera feature (13)
+2026-12-11 01:23:35,937 WARNING ATEMConnectionManager: UNKNOWN chip feature (3)
+2026-12-11 01:23:35,937 WARNING ATEMConnectionManager: UNKNOWN lens feature (2)
+2026-12-11 01:23:35,938 WARNING ATEMConnectionManager: UNKNOWN camera feature (16)
+2026-12-11 01:23:35,938 WARNING ATEMConnectionManager: UNKNOWN camera feature (13)
+2026-12-11 01:23:35,940 WARNING ATEMConnectionManager: UNKNOWN chip feature (3)
+2026-12-11 01:23:35,940 WARNING ATEMConnectionManager: UNKNOWN lens feature (2)
+2026-12-11 01:23:35,941 WARNING ATEMConnectionManager: UNKNOWN camera feature (16)
+2026-12-11 01:23:35,941 WARNING ATEMConnectionManager: UNKNOWN camera feature (13)
+2026-12-11 01:23:35,942 WARNING ATEMConnectionManager: UNKNOWN chip feature (3)
+2026-12-11 01:23:35,943 WARNING ATEMConnectionManager: UNKNOWN lens feature (2)
+2026-12-11 01:23:35,943 WARNING ATEMConnectionManager: UNKNOWN camera feature (16)
+2026-12-11 01:23:35,943 WARNING ATEMConnectionManager: UNKNOWN camera feature (13)
+2026-12-11 01:23:35,944 WARNING ATEMConnectionManager: UNKNOWN chip feature (3)
+2026-12-11 01:23:35,945 WARNING ATEMConnectionManager: UNKNOWN lens feature (2)
+2026-12-11 01:23:35,946 WARNING ATEMConnectionManager: UNKNOWN camera feature (16)
+2026-12-11 01:23:35,946 WARNING ATEMConnectionManager: UNKNOWN camera feature (13)
+2026-12-11 01:23:35,947 WARNING ATEMConnectionManager: UNKNOWN chip feature (3)
+2026-12-11 01:23:35,948 WARNING ATEMConnectionManager: UNKNOWN lens feature (2)
+2026-12-11 01:23:35,948 WARNING ATEMConnectionManager: UNKNOWN camera feature (16)
+2026-12-11 01:23:35,948 WARNING ATEMConnectionManager: UNKNOWN camera feature (13)
+2026-12-11 01:23:35,949 WARNING ATEMConnectionManager: UNKNOWN chip feature (3)
+2026-12-11 01:23:35,951 WARNING ATEMConnectionManager: UNKNOWN camera feature (16)
+2026-12-11 01:23:35,951 WARNING ATEMConnectionManager: UNKNOWN camera feature (13)
+2026-12-11 01:23:35,952 WARNING ATEMConnectionManager: UNKNOWN chip feature (3)
+2026-12-11 01:23:35,952 WARNING ATEMConnectionManager: UNKNOWN lens feature (2)
+2026-12-11 01:23:35,953 WARNING ATEMConnectionManager: UNKNOWN camera feature (16)
+2026-12-11 01:23:35,953 WARNING ATEMConnectionManager: UNKNOWN camera feature (13)
+2026-12-11 01:23:35,954 WARNING ATEMConnectionManager: UNKNOWN chip feature (3)
+2026-12-11 01:23:35,955 WARNING ATEMConnectionManager: UNKNOWN lens feature (2)
+2026-12-11 01:23:35,955 WARNING ATEMConnectionManager: UNKNOWN camera feature (16)
+2026-12-11 01:23:35,955 WARNING ATEMConnectionManager: UNKNOWN camera feature (13)
+2026-12-11 01:23:35,957 WARNING ATEMConnectionManager: UNKNOWN chip feature (3)
+2026-12-11 01:23:35,958 WARNING ATEMConnectionManager: UNKNOWN lens feature (2)
+2026-12-11 01:23:35,958 WARNING ATEMConnectionManager: UNKNOWN camera feature (16)
+2026-12-11 01:23:35,958 WARNING ATEMConnectionManager: UNKNOWN camera feature (13)
+2026-12-11 01:23:35,959 WARNING ATEMConnectionManager: UNKNOWN chip feature (3)
+2026-12-11 01:23:35,960 WARNING ATEMConnectionManager: UNKNOWN lens feature (2)
+2026-12-11 01:23:35,960 WARNING ATEMConnectionManager: UNKNOWN camera feature (16)
+2026-12-11 01:23:35,961 WARNING ATEMConnectionManager: UNKNOWN camera feature (13)
+2026-12-11 01:23:35,961 WARNING ATEMConnectionManager: UNKNOWN chip feature (3)
+2026-12-11 01:23:35,963 WARNING ATEMConnectionManager: UNKNOWN lens feature (2)
+2026-12-11 01:23:35,963 WARNING ATEMConnectionManager: UNKNOWN camera feature (16)
+2026-12-11 01:23:35,963 WARNING ATEMConnectionManager: UNKNOWN camera feature (13)
+2026-12-11 01:23:35,964 WARNING ATEMConnectionManager: UNKNOWN chip feature (3)
+2026-12-11 01:23:35,965 WARNING ATEMConnectionManager: UNKNOWN lens feature (2)
+2026-12-11 01:23:35,965 WARNING ATEMConnectionManager: UNKNOWN camera feature (16)
+2026-12-11 01:23:35,966 WARNING ATEMConnectionManager: UNKNOWN camera feature (13)
+2026-12-11 01:23:35,967 WARNING ATEMConnectionManager: UNKNOWN chip feature (3)
+2026-12-11 01:23:35,985 INFO atem_monitor: Producer WebSocket connected: Address(host='127.0.0.1', port=49275)
+2026-12-11 01:25:03,769 INFO atem_monitor: Device WebSocket connected: device_id=esp32-01 source=2 client=Address(host='127.0.0.1', port=49361)
+2026-12-11 01:25:03,771 INFO atem_monitor: Device WebSocket disconnected: device_id=esp32-01 source=2 client=Address(host='127.0.0.1', port=49361)
+2026-12-11 01:28:19,052 INFO atem_monitor: Producer WebSocket connected: Address(host='127.0.0.1', port=49507)
+2026-12-11 01:28:19,067 INFO atem_monitor: Producer WebSocket disconnected: Address(host='127.0.0.1', port=49275)
+2026-12-11 01:38:59,120 INFO atem_monitor: Device WebSocket connected: device_id=esp32-01 source=2 client=Address(host='172.16.100.93', port=61034)
+2026-12-11 01:39:37,474 INFO atem_monitor: Producer WebSocket connected: Address(host='127.0.0.1', port=50112)
+2026-12-11 01:39:37,544 INFO atem_monitor: Producer WebSocket disconnected: Address(host='127.0.0.1', port=49507)
+2026-12-11 01:43:40,182 INFO atem_monitor: Producer WebSocket connected: Address(host='127.0.0.1', port=50263)
+2026-12-11 01:43:40,367 INFO atem_monitor: Producer WebSocket disconnected: Address(host='127.0.0.1', port=50112)
+2026-12-11 01:43:55,485 INFO atem_monitor: Producer WebSocket connected: Address(host='127.0.0.1', port=50278)
+2026-12-11 01:43:55,494 INFO atem_monitor: Producer WebSocket disconnected: Address(host='127.0.0.1', port=50263)
+2026-12-11 01:44:07,232 INFO atem_monitor: Producer WebSocket connected: Address(host='127.0.0.1', port=50288)
+2026-12-11 01:44:07,279 INFO atem_monitor: Producer WebSocket disconnected: Address(host='127.0.0.1', port=50278)
+2026-12-11 01:45:29,506 INFO atem_monitor: Camera WebSocket connected: source=1 client=Address(host='172.16.100.92', port=49044)
+2026-12-11 01:46:38,245 INFO atem_monitor: Camera WebSocket disconnected: source=1 client=Address(host='172.16.100.92', port=49044)
+2026-12-11 01:46:40,873 INFO atem_monitor: Camera WebSocket connected: source=1 client=Address(host='172.16.100.92', port=49356)
+2026-12-11 01:47:33,316 INFO atem_monitor: Camera WebSocket disconnected: source=1 client=Address(host='172.16.100.92', port=49356)
+2026-12-11 01:51:24,875 WARNING atem_monitor: Device heartbeat timed out: device_id=esp32-01
+2026-12-11 02:20:24,479 WARNING atem_monitor: Shutdown signal received: 2 (SIGINT)
+2026-12-11 02:20:24,588 INFO atem_monitor: Producer WebSocket disconnected: Address(host='127.0.0.1', port=50288)
+2026-12-11 02:20:24,660 WARNING atem_monitor: Application shutdown started; stop_event=False monitor_alive=True
+2026-12-11 02:20:24,661 INFO atem_monitor: ATEM Tally stopped; monitor_alive=false stop_event=True
