@@ -1,0 +1,141 @@
+# IMPLEMENTATION STAGE 1 – STABILISE EXISTING ATEM BACKEND
+
+We have completed two codebase audits.
+
+Now implement Stage 1 of the Network-Based Blackmagic ATEM Tally System.
+
+IMPORTANT:
+- You ARE authorised to modify code in this stage.
+- Do not implement ESP32 functionality yet.
+- Do not create ESP32 firmware.
+- Do not redesign the frontend.
+- Preserve existing phone and producer functionality.
+- Avoid unnecessary refactoring.
+- Make focused changes only.
+
+## OBJECTIVES
+
+### 1. Fix stale ATEM tally state
+
+File: backend/app/atem/client.py
+
+When ATEM disconnects or its Program/Preview state cannot be read, update the entire tally state atomically.
+
+Required behaviour:
+
+ATEM disconnected:
+- connected = false
+- tally_valid = false
+- program_source = null
+- preview_source = null
+- program_label = null
+- preview_label = null
+- All configured camera on_air = false
+- All configured camera preview = false
+
+ATEM connected but state read fails:
+- connected = true
+- tally_valid = false
+- Clear Program and Preview information.
+- Clear all camera flags.
+
+Do not remove configured camera entries.
+
+### 2. Introduce tally_valid
+
+File: backend/app/models.py
+
+Add a boolean field named tally_valid.
+
+Its purpose is to distinguish:
+- ATEM connection status.
+- Validity of the currently available tally information.
+
+Ensure the default value is false.
+
+Update the state-reading implementation accordingly.
+
+### 3. Correct monitor lifecycle
+
+Files:
+- backend/app/atem/client.py
+- backend/app/services/monitor.py
+- backend/main.py
+
+Requirements:
+
+- Replace time.sleep(0.25) with stop_event.wait(0.25).
+- Add proper try/finally cleanup.
+- Call PyATEMMax disconnect() from the monitor thread.
+- Retain ownership of the ATEMClient instance.
+- Avoid blocking the FastAPI event loop during thread shutdown.
+- Use asyncio.to_thread for the bounded join.
+- Log shutdown timeout accurately.
+- Never claim the monitor stopped if its thread remains alive.
+
+Do not introduce unnecessary threading abstractions.
+
+### 4. Improve camera source mapping
+
+File: backend/app/atem/mapping.py
+
+Current implementation assumes sequential IDs from 1 to CAMERA_COUNT.
+
+Improve this to support explicit ATEM source IDs and labels.
+
+However:
+- Maintain backward compatibility with existing CAMERA_COUNT and CAMERA_LABELS.
+- Do not break the current .env.
+- Do not change existing camera IDs without explicit configuration.
+- Do not silently assume different physical ATEM source IDs.
+
+Use a clear, maintainable configuration structure.
+
+Before implementing sparse mapping, inspect all uses of source-1 indexing and update the relevant backend lookups consistently, including:
+- backend/app/routes.py
+- backend/app/config.py
+
+### 5. Preserve existing API compatibility
+
+The following must continue working:
+- GET /api/status
+- GET /api/cameras
+- POST /api/pairings
+- WS /ws
+- WS /ws/camera/{token}
+
+Do not implement the new ESP32 WebSocket in this stage.
+
+Do not change the existing phone message format yet.
+
+### 6. Validation and testing
+
+After implementation:
+
+- Run Python syntax checks.
+- Run existing dependency/import checks.
+- Add focused tests if the project has a suitable test setup.
+- Test ATEM disconnect state clearing.
+- Test read-error state clearing.
+- Test Program and Preview independently.
+- Test simultaneous Program and Preview.
+- Test camera mapping with sequential IDs.
+- Test camera mapping with sparse IDs if implemented.
+- Test shutdown signalling and thread cleanup.
+- Test existing API and WebSocket response compatibility.
+
+Do not claim hardware verification unless actual hardware testing was performed.
+
+### 7. Final report
+
+After implementation, report:
+
+1. Every file modified.
+2. What changed in each file.
+3. Important code excerpts.
+4. Tests executed and their actual results.
+5. Any failures or remaining concerns.
+6. Whether existing frontend compatibility was preserved.
+7. Exact next steps for Stage 2.
+
+Do not proceed to Stage 2 automatically.
