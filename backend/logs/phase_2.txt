@@ -1,0 +1,181 @@
+# Stage 2 — ESP32 Device Backend Integration
+
+Stage 1 is complete. Review the current implementation before making changes. Do not assume the earlier audit describes the latest code.
+
+## Objective
+
+Add a dedicated, authenticated WebSocket connection for ESP32 tally devices.
+
+The existing ATEM monitoring, phone pairing, phone WebSocket, producer dashboard and APIs must continue working.
+
+Do not implement ESP32 firmware yet.
+
+## Requirements
+
+### 1. Git and secrets hygiene
+- Inspect `.gitignore` and tracked files.
+- Ensure active `.env` files and runtime logs are excluded from Git.
+- Preserve `.env.example` with placeholders only.
+- Do not expose device tokens in logs, API responses, exceptions or diagnostic output.
+- Do not overwrite existing configuration.
+
+### 2. Device configuration
+Add validated device configuration.
+
+Each device must have:
+- `device_id`
+- unique secret token
+- assigned ATEM source
+
+Example structure:
+
+`ESP32_DEVICES_JSON=[{"device_id":"esp32-01","token":"REPLACE_WITH_SECRET","source":2}]`
+
+Validate:
+- Unique device IDs.
+- Unique non-empty tokens.
+- Valid configured camera sources.
+- Non-empty values.
+- Heartbeat timeout greater than twice the heartbeat interval.
+
+Keep secrets out of configuration representations and logs.
+
+### 3. Device registry
+Create a separate thread-safe device registry.
+
+Track:
+- device ID
+- assigned source
+- connection status
+- last heartbeat using `time.monotonic()`
+- connection timestamp
+- current connection ID
+- remote address if useful
+
+Never expose tokens.
+
+Prevent an older WebSocket connection from marking a newer connection offline when it disconnects.
+
+### 4. Device WebSocket
+Add:
+
+`/ws/device/{device_id}`
+
+Requirements:
+- Authenticate using a Bearer token in the Authorization header.
+- Compare secrets using `secrets.compare_digest`.
+- Reject unknown devices and invalid tokens before accepting the connection.
+- Do not put credentials in query parameters.
+- Verify that the selected Python WebSocket framework supports the required headers.
+- Do not change `/ws` or `/ws/camera/{token}`.
+
+The device must receive a full initial tally message immediately after successful authentication.
+
+### 5. Tally protocol
+
+Use a versioned JSON protocol.
+
+Example:
+
+{
+  "type": "tally",
+  "version": 1,
+  "sequence": 1,
+  "device_id": "esp32-01",
+  "source": 2,
+  "camera_label": "Center_2",
+  "atem_connected": true,
+  "tally_valid": true,
+  "program": false,
+  "preview": true,
+  "state": "preview"
+}
+
+The program and preview booleans must remain independent.
+
+Possible derived states:
+- disconnected: ATEM unavailable or tally invalid
+- both: program and preview are both true
+- program
+- preview
+- off
+
+Only derive `off` when ATEM is connected, tally is valid and both flags are false.
+
+Send updates when tally state changes. Do not reduce BOTH to Program or Preview.
+
+### 6. Heartbeat
+
+Default interval: 5 seconds.
+
+Device sends:
+
+{
+  "type": "heartbeat",
+  "version": 1,
+  "sequence": 17,
+  "uptime_ms": 184200
+}
+
+Server replies:
+
+{
+  "type": "heartbeat_ack",
+  "version": 1,
+  "sequence": 17
+}
+
+Mark a device disconnected after 15 seconds without a valid heartbeat.
+
+Handle malformed messages, unexpected disconnects, timeouts and reconnects safely.
+
+### 7. Security and reliability
+- Do not allow devices to choose their own camera source.
+- The server-side configuration determines the assigned source.
+- Validate message types, versions and sequence numbers.
+- Handle duplicate connections safely.
+- Avoid blocking the FastAPI event loop.
+- Do not expose tokens in status endpoints.
+- Do not introduce unnecessary dependencies.
+
+### 8. Tests
+Add tests for:
+- Valid authentication.
+- Invalid token.
+- Unknown device.
+- Initial tally delivery.
+- Program state.
+- Preview state.
+- BOTH state.
+- OFF state.
+- Invalid ATEM tally state.
+- Heartbeat acknowledgement.
+- Heartbeat timeout.
+- Device reconnect.
+- Older connection cleanup.
+- Existing phone WebSocket compatibility.
+- Existing producer WebSocket compatibility.
+
+Use mocked ATEM state and WebSocket clients where appropriate.
+
+### 9. Deliverables
+
+Before finishing:
+- Run all backend tests.
+- Run Python syntax/import checks.
+- Run Pylance diagnostics.
+- Run `git diff --check`.
+- Review all changed files.
+- Confirm the frontend and existing phone payloads remain compatible.
+
+Report:
+1. Files changed.
+2. Protocol implemented.
+3. Security measures.
+4. Tests and results.
+5. Any limitations.
+6. Exact manual testing instructions.
+
+Do not start ESP32 firmware, RGB LED support, or redesign the frontend in this stage.
+
+Do not rewrite working components unnecessarily. Make the smallest reliable change set.
