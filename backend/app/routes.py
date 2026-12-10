@@ -7,7 +7,7 @@ import qrcode
 from qrcode.image.svg import SvgPathImage
 
 from fastapi import FastAPI, HTTPException, Request, WebSocket, WebSocketDisconnect
-from fastapi.responses import FileResponse, Response
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
 from .config import FRONTEND_DIR, Settings
@@ -53,7 +53,8 @@ def register_routes(
 
     @app.post("/api/pairings")
     async def create_pairing(request: Request, pairing: PairingRequest):
-        if pairing.source > settings.camera_count:
+        camera_config = settings.camera(pairing.source)
+        if camera_config is None:
             raise HTTPException(status_code=400, detail="Unknown camera source.")
         operator_name = pairing.operator_name.strip()
         if not operator_name:
@@ -67,7 +68,7 @@ def register_routes(
         qr.save(output)
         return {
             "source": pairing.source,
-            "camera_label": settings.camera_labels[pairing.source - 1],
+            "camera_label": camera_config.label,
             "operator_name": operator_name,
             "pair_url": pair_url,
             "qr_svg": output.getvalue().decode("utf-8"),
@@ -76,8 +77,8 @@ def register_routes(
     @app.get("/api/cameras")
     async def get_cameras():
         return [
-            {"source": source, "label": settings.camera_labels[source - 1]}
-            for source in range(1, settings.camera_count + 1)
+            {"source": camera.source, "label": camera.label}
+            for camera in settings.cameras
         ]
 
     @app.websocket("/ws")
@@ -101,6 +102,10 @@ def register_routes(
             return
 
         source, operator_name = pairing
+        camera_config = settings.camera(source)
+        if camera_config is None:
+            await websocket.close(code=1008, reason="Camera source is no longer configured")
+            return
         await websocket.accept()
         logger.info(
             "Camera WebSocket connected: source=%s client=%s",
@@ -122,7 +127,7 @@ def register_routes(
                 )
                 await websocket.send_json({
                     "operator_name": operator_name,
-                    "camera_label": settings.camera_labels[source - 1],
+                    "camera_label": camera_config.label,
                     "connected": snapshot.connected,
                     "status": (
                         "program" if camera and camera.on_air

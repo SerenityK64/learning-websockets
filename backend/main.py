@@ -1,8 +1,11 @@
 from __future__ import annotations
 
-import threading
+import asyncio
 import signal
+import threading
 from contextlib import asynccontextmanager
+from types import FrameType
+from typing import Any, Callable, TypeAlias
 
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
@@ -19,13 +22,20 @@ state = MonitorStateStore(settings.atem_ip or None)
 pairings = PairingStore()
 stop_event = threading.Event()
 
+SignalHandler: TypeAlias = (
+	Callable[[int, FrameType | None], Any]
+	| int
+	| signal.Handlers
+	| None
+)
 
-def _install_shutdown_logging() -> dict[signal.Signals, object]:
+
+def _install_shutdown_logging() -> dict[signal.Signals, SignalHandler]:
 	if threading.current_thread() is not threading.main_thread():
 		logger.debug("Skipping shutdown signal hooks outside the main thread")
 		return {}
 
-	previous_handlers: dict[signal.Signals, object] = {}
+	previous_handlers: dict[signal.Signals, SignalHandler] = {}
 
 	for shutdown_signal in (signal.SIGINT, signal.SIGTERM):
 		previous_handler = signal.getsignal(shutdown_signal)
@@ -45,7 +55,9 @@ def _install_shutdown_logging() -> dict[signal.Signals, object]:
 	return previous_handlers
 
 
-def _restore_shutdown_handlers(previous_handlers: dict[signal.Signals, object]) -> None:
+def _restore_shutdown_handlers(
+	previous_handlers: dict[signal.Signals, SignalHandler],
+) -> None:
 	for shutdown_signal, previous_handler in previous_handlers.items():
 		signal.signal(shutdown_signal, previous_handler)
 
@@ -54,7 +66,8 @@ def _restore_shutdown_handlers(previous_handlers: dict[signal.Signals, object]) 
 async def lifespan(app: FastAPI):
 	stop_event.clear()
 	previous_handlers = _install_shutdown_logging()
-	monitor_thread = start_monitor(settings, state, stop_event)
+	monitor_client, monitor_thread = start_monitor(settings, state, stop_event)
+	app.state.atem_client = monitor_client
 	logger.info("ATEM Tally started")
 	try:
 		yield
@@ -68,13 +81,20 @@ async def lifespan(app: FastAPI):
 			monitor_thread.is_alive(),
 		)
 		stop_event.set()
-		monitor_thread.join(timeout=2)
-		logger.info(
-			"ATEM Tally stopped; monitor_alive=%s stop_event=%s",
-			monitor_thread.is_alive(),
-			stop_event.is_set(),
-		)
-		_restore_shutdown_handlers(previous_handlers)
+		try:
+			await asyncio.to_thread(monitor_thread.join, 2)
+			if monitor_thread.is_alive():
+				logger.error(
+					"ATEM Tally shutdown timed out; monitor_alive=true stop_event=%s",
+					stop_event.is_set(),
+				)
+			else:
+				logger.info(
+					"ATEM Tally stopped; monitor_alive=false stop_event=%s",
+					stop_event.is_set(),
+				)
+		finally:
+			_restore_shutdown_handlers(previous_handlers)
 
 
 app = FastAPI(title="ATEM Tally", lifespan=lifespan)

@@ -11,7 +11,7 @@ def start_monitor(
     settings: Settings,
     state: MonitorStateStore,
     stop_event: threading.Event,
-) -> threading.Thread:
+) -> tuple[ATEMClient, threading.Thread]:
     client = ATEMClient(settings, state)
     thread = threading.Thread(
         target=client.run,
@@ -20,4 +20,4 @@ def start_monitor(
         daemon=True,
     )
     thread.start()
-    return thread
+    return client, thread

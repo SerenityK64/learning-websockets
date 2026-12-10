@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import logging
 import threading
-import time
 from typing import Any
 
 import PyATEMMax
@@ -22,7 +21,7 @@ class ATEMClient:
 
     def run(self, stop_event: threading.Event) -> None:
         if not self.settings.atem_ip:
-            self.state.update({"message": "ATEM_IP is missing."})
+            self._clear_tally(False, "ATEM_IP is missing.")
             logger.error("ATEM_IP is missing; ATEM monitor will not start")
             return
 
@@ -36,25 +35,28 @@ class ATEMClient:
 
             while not stop_event.is_set():
                 self._read_state()
-                time.sleep(0.25)
+                if stop_event.wait(0.25):
+                    break
         except Exception:
-            self.state.update({
-                "connected": False,
-                "message": "ATEM connection failed; check the logs.",
-            })
+            self._clear_tally(
+                False,
+                "ATEM connection failed; check the logs.",
+            )
             logger.exception("ATEM connection error")
+        finally:
+            if self.switcher is not None:
+                try:
+                    self.switcher.disconnect()
+                except Exception:
+                    logger.exception("Failed to disconnect from ATEM")
 
     def _read_state(self) -> None:
         connected = bool(getattr(self.switcher, "connected", False))
-        self.state.update({
-            "connected": connected,
-            "switcher_ip": self.settings.atem_ip,
-        })
-
         if not connected:
-            self.state.update({
-                "message": "Waiting for ATEM connection / initial state snapshot..."
-            })
+            self._clear_tally(
+                False,
+                "Waiting for ATEM connection / initial state snapshot...",
+            )
             return
 
         try:
@@ -63,6 +65,9 @@ class ATEMClient:
             program_value = int(program.value)
             preview_value = int(preview.value)
             self.state.update({
+                "connected": True,
+                "tally_valid": True,
+                "switcher_ip": self.settings.atem_ip,
                 "program_source": program_value,
                 "preview_source": preview_value,
                 "program_label": source_label(program_value, self.settings),
@@ -75,7 +80,21 @@ class ATEMClient:
                 "message": "Connected. Monitoring Program and Preview.",
             })
         except Exception:
-            self.state.update({
-                "message": "Connected, but could not read switcher state; check the logs."
-            })
+            self._clear_tally(
+                True,
+                "Connected, but could not read switcher state; check the logs.",
+            )
             logger.exception("Failed to read ATEM switcher state")
+
+    def _clear_tally(self, connected: bool, message: str) -> None:
+        self.state.update({
+            "connected": connected,
+            "tally_valid": False,
+            "switcher_ip": self.settings.atem_ip or None,
+            "program_source": None,
+            "preview_source": None,
+            "program_label": None,
+            "preview_label": None,
+            "cameras": camera_status(None, None, self.settings),
+            "message": message,
+        })

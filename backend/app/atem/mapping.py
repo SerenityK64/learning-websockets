@@ -11,22 +11,23 @@ def source_label(source: Any, settings: Settings) -> str:
         source_number = int(source)
     except (TypeError, ValueError):
         return f"Source {source}"
-    if 1 <= source_number <= settings.camera_count:
-        return settings.camera_labels[source_number - 1]
+    camera = settings.camera(source_number)
+    if camera is not None:
+        return camera.label
     return f"Source {source_number}"
 
 
 def camera_status(
-    program_source: int,
-    preview_source: int,
+    program_source: int | None,
+    preview_source: int | None,
     settings: Settings,
 ) -> list[CameraStatus]:
     return [
         CameraStatus(
-            source=source,
-            label=settings.camera_labels[source - 1],
-            on_air=program_source == source,
-            preview=preview_source == source,
+            source=camera.source,
+            label=camera.label,
+            on_air=program_source == camera.source,
+            preview=preview_source == camera.source,
         )
-        for source in range(1, settings.camera_count + 1)
+        for camera in settings.cameras
     ]

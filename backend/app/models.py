@@ -12,6 +12,7 @@ class CameraStatus(BaseModel):
 
 class MonitorState(BaseModel):
     connected: bool = False
+    tally_valid: bool = False
     switcher_ip: str | None = None
     program_source: int | None = None
     preview_source: int | None = None

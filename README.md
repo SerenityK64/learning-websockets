@@ -93,6 +93,13 @@ PUBLIC_BASE_URL=http://COMPUTER-WIFI-IP:8001
 
 Keep the camera labels in input order. The starter configuration assumes Camera 1–5 correspond to ATEM input source IDs 1–5; verify this against your switcher's input mapping before relying on the labels.
 
+For non-sequential ATEM source IDs, define the cameras explicitly. When
+`CAMERAS_JSON` is set, it replaces `CAMERA_COUNT` and `CAMERA_LABELS`:
+
+```env
+CAMERAS_JSON=[{"source":1,"label":"Camera 1"},{"source":3,"label":"Camera 3"}]
+```
+
 Open `http://localhost:8001` (or `http://127.0.0.1:8001`) on the computer running the application. From a phone on the same Wi-Fi, open `http://COMPUTER-WIFI-IP:8001`.
 
 ## Frontend Development
