@@ -1,380 +1,152 @@
-# COMPLETE CODEBASE AUDIT – NETWORK-BASED BLACKMAGIC ATEM TALLY SYSTEM
+# SECOND AUDIT – IMPLEMENTATION VERIFICATION
 
-You are acting as a Senior Software Architect and Python/FastAPI/ESP32 Network Systems Engineer.
+We have completed the initial architecture audit.
 
-I am developing a custom network-based camera tally system for a Blackmagic ATEM video switcher.
+Now perform a second, READ-ONLY audit focusing on the exact implementation details that will be changed to introduce ESP32 support.
 
-The application has undergone several changes since its previous review. I need you to perform a COMPLETE AUDIT of the CURRENT CODEBASE.
+DO NOT MODIFY ANY FILES.
 
-**IMPORTANT: DO NOT MODIFY ANY FILES. DO NOT REFACTOR, REWRITE, DELETE OR CREATE CODE. THIS IS AN AUDIT ONLY.**
+I need actual source-code evidence, not another high-level summary.
 
-Your first responsibility is to understand the existing implementation, architecture, data flow, and current development status.
+## 1. ATEM Client
 
-## 1. Project Objective
+Inspect `backend/app/atem/client.py`.
 
-The application should eventually work as follows:
+Show the actual implementations of:
 
-Blackmagic ATEM Switcher
-↓
-Python ATEM Communication Layer
-↓
-Application Backend (FastAPI)
-↓
-Structured Camera Tally State
-↓
-Network Communication (WebSocket / HTTP)
-↓
-ESP32 Microcontroller
-↓
-RGB LED Tally Indicator
+- ATEMClient initialization.
+- Connection method.
+- Main monitoring loop.
+- `_read_state()`.
+- Program input reading.
+- Preview input reading.
+- Disconnection handling.
+- Exception handling.
+- Shutdown/disconnect logic, if present.
 
-A mobile phone should also be able to connect to the application over the local network and display a camera tally interface.
+Explain exactly how stale tally data can be cleared safely.
 
-The system must support:
+## 2. Camera Mapping
 
-- Preview tally state.
-- Program/Live tally state.
-- Camera identification and labels.
-- Multiple ESP32 devices.
-- Mapping individual ESP32 devices to camera labels.
-- Device connection and disconnection detection.
-- Network communication status.
-- Future RGB LED control.
-- Mobile phone monitoring and configuration.
+Inspect `backend/app/atem/mapping.py`.
 
-## 2. Hardware and Existing Environment
+Show:
 
-The current hardware and development environment:
+- Complete camera/source mapping.
+- How source IDs are assigned.
+- How camera labels are generated.
+- How Preview and Program flags are calculated.
 
-- Blackmagic ATEM 1 M/E Production Studio 4K.
-- ATEM IP: Previously configured as 192.168.10.240.
-- ATEM Advanced Panel.
-- Development computer: Mac.
-- ESP32-WROOM-32 DevKit V1.
-- Currently only ONE ESP32 is available for testing.
-- A mobile phone will be used as a client.
-- ESP32 and phone should communicate with the application over the local network.
+Determine whether physical ATEM input IDs are hardcoded or configurable.
 
-Note: Do not assume previously mentioned IP addresses, ports, hostnames or configurations are still current. Inspect the actual code and configuration.
+Recommend a mapping structure that supports future camera changes without rewriting the tally engine.
 
-## 3. Audit the Entire Project Structure
+## 3. State Management
 
-Inspect all relevant project files, including:
+Inspect `backend/app/state.py` and `backend/app/models.py`.
 
-- Python backend.
-- FastAPI application.
-- ATEM communication implementation.
-- PyATEMMax integration.
-- WebSocket implementation.
-- HTTP endpoints.
-- Frontend HTML, CSS and JavaScript.
-- ESP32-related code, if present.
-- Configuration files.
-- Environment variables.
-- Requirements and dependencies.
-- Logging and error handling.
+Show the actual Pydantic models and MonitorStateStore methods.
 
-First provide the complete project directory structure and explain the responsibility of each important file.
+Explain:
 
-Identify obsolete files, duplicate implementations and unused code, but do not delete anything.
+- How state is stored.
+- How state is updated.
+- How locking works.
+- Whether updates are atomic.
+- How camera states are retrieved.
+- How a future device registry can be integrated without disrupting existing browser clients.
 
-## 4. Audit ATEM Communication
+## 4. WebSocket Implementation
 
-Investigate how the application communicates with the Blackmagic ATEM.
+Inspect `backend/app/routes.py`.
 
-Determine:
+Show the complete implementation of:
 
-1. How the ATEM connection is established.
-2. Whether the application uses PyATEMMax correctly.
-3. Whether communication is UDP, TCP or a combination.
-4. How connection and disconnection are detected.
-5. How Preview and Program buses are read.
-6. How camera input IDs are mapped to camera labels.
-7. Whether ATEM state updates are received continuously.
-8. Whether the application can recover after an ATEM disconnection.
-9. Whether threading and asynchronous operations are implemented safely.
-10. Whether any ATEM state-reading errors remain.
+- `/ws`
+- `/ws/camera/{token}`
+- Existing pairing endpoints.
 
-Pay particular attention to previous issues involving ATEMConstant values and integer conversion.
+Determine how to add `/ws/device/{device_id}` while preserving existing phone and producer connections.
 
-Identify whether the application is receiving actual ATEM tally state or simply displaying simulated/test data.
+Explain authentication options and how to prevent an unregistered ESP32 from connecting.
 
-## 5. Audit the Internal Tally Data Structure
+## 5. Application Lifecycle
 
-Find the exact data structure used to represent the current tally state.
+Inspect `backend/main.py` and `backend/app/services/monitor.py`.
 
-For example, determine whether the application maintains something equivalent to:
+Show the startup and shutdown implementation.
 
-- Camera ID.
-- Camera label.
-- Preview status.
-- Program status.
-- ATEM connection status.
-- Device connection status.
+Explain how to properly stop the ATEM monitoring thread and disconnect PyATEMMax without blocking FastAPI shutdown.
 
-Show the ACTUAL structure used in the code.
-
-Explain how the application determines whether a camera is:
-
-- LIVE.
-- PREVIEW.
-- BOTH.
-- OFF.
-
-Check whether Preview and Program states are independent and correctly represented.
-
-Identify any inconsistencies between backend data and frontend expectations.
-
-## 6. Audit FastAPI and Network Endpoints
-
-List every existing HTTP endpoint and WebSocket endpoint.
-
-For each endpoint explain:
-
-- URL and port.
-- HTTP method or WebSocket type.
-- Expected request data.
-- Response format.
-- Purpose.
-- Whether it is currently implemented and functional.
-- Which client consumes it.
+## 6. Configuration
 
 Inspect:
 
-- CORS configuration.
-- WebSocket connection management.
-- Client registration.
-- Broadcasting logic.
-- Error handling.
-- Reconnection handling.
-- Multiple-client support.
+- `backend/app/config.py`
+- `backend/.env.example`
+- `backend/requirements.txt`
 
-Determine whether the backend can simultaneously serve a mobile phone and multiple ESP32 devices.
+Show current configuration variables and recommend only the additional settings needed for:
 
-Check whether WebSocket clients receive an initial complete tally state immediately after connecting, rather than waiting for the next ATEM update.
+- ESP32 device identity.
+- Device authentication token.
+- Camera assignment.
+- Heartbeat interval.
+- Device timeout.
 
-## 7. Audit ESP32 Integration
+Do not expose secret values.
 
-This is particularly important because ESP32 testing has not yet been completed.
+## 7. Frontend Contract
 
-Determine exactly what currently exists for ESP32 integration.
+Inspect:
 
-Check:
+- `frontend/src/contracts.ts`
+- `frontend/src/shared.ts`
+- `frontend/src/camera.ts`
+- `frontend/src/producer.ts`
 
-1. Is ESP32 communication already implemented?
-2. Is there a registration endpoint?
-3. Can an ESP32 identify itself uniquely?
-4. Can an ESP32 register its device ID?
-5. Can the backend associate an ESP32 with a camera label?
-6. Can the backend send Preview and Program states to the ESP32?
-7. Is communication bidirectional?
-8. Is there heartbeat monitoring?
-9. Can the backend detect an ESP32 disconnecting?
-10. Can the ESP32 reconnect automatically?
-11. Is there any authentication or device verification?
-12. Are messages structured consistently?
+Identify any compatibility changes required for the BOTH state.
 
-We currently have only one ESP32 for testing.
+Do not redesign the frontend.
 
-The first test should use a simple BLUE LED to represent different states:
+## 8. ESP32 Protocol Design
 
-- OFF: No tally.
-- Slow blinking: Preview.
-- Fast blinking: Program/Live.
-- Different pattern: Connecting or disconnected.
+Based on the existing implementation, propose an exact minimal WebSocket protocol.
 
-RGB LED integration will come later.
+Include:
 
-Do not assume this functionality already exists. Clearly distinguish implemented functionality from planned functionality.
+A. Device connection/authentication.
 
-## 8. Audit Mobile Phone Interface
+B. Initial tally message.
 
-Inspect the current frontend and determine:
+C. Subsequent tally updates.
 
-- How the mobile interface connects to the backend.
-- Whether it uses WebSockets or HTTP polling.
-- Whether it displays camera labels.
-- Whether it displays Preview and Program states.
-- Whether it handles connection loss.
-- Whether it reconnects automatically.
-- Whether it works on a phone browser over the local Wi-Fi network.
-- Whether the interface is responsive.
-- Whether it can configure ESP32-to-camera mapping.
+D. Heartbeat messages.
 
-Identify any problems that could prevent a phone from connecting.
-
-## 9. Network Architecture and Security
+E. Server acknowledgement.
 
-Review the network implementation.
+F. Device disconnection detection.
 
-Check:
+G. Reconnection procedure.
 
-- Static IP assumptions.
-- Dynamic IP handling.
-- Port configuration.
-- Local network accessibility.
-- Host binding (127.0.0.1 versus 0.0.0.0).
-- Firewall considerations.
-- Device identification.
-- Authentication.
-- WebSocket security.
-- Potential unauthorized device registration.
+The protocol must preserve independent `program` and `preview` booleans.
 
-Recommend a secure and practical architecture for communication between the Mac, phone and ESP32.
+Do not make the ESP32 depend on the phone's pairing token.
 
-Do not expose passwords, API keys or secret environment variable values in your report.
+The first implementation should support one ESP32, but the architecture must permit multiple devices.
 
-## 10. Code Quality and Reliability
+## 9. Final Output
 
-Look for:
+Produce:
 
-- Race conditions.
-- Threading problems.
-- Asyncio misuse.
-- Blocking operations.
-- Memory leaks.
-- WebSocket cleanup issues.
-- Unhandled exceptions.
-- Duplicate connections.
-- Stale tally states.
-- Incorrect camera mappings.
-- Inconsistent JSON formats.
-- Missing validation.
-- Hardcoded IP addresses.
-- Unused dependencies.
+1. Exact source-code excerpts with file names and line numbers.
+2. Current implementation versus proposed implementation.
+3. Exact files that need modifications.
+4. Dependencies that need installation, if any.
+5. Potential breaking changes.
+6. Recommended implementation order.
+7. Any additional issues discovered.
 
-Classify issues as:
+Do not write replacement code yet.
 
-- CRITICAL – Prevents core functionality.
-- HIGH – Likely to cause operational problems.
-- MEDIUM – Needs improvement before deployment.
-- LOW – Code quality or future maintainability.
-
-For every issue, provide the file name, relevant function and approximate line number.
-
-## 11. Actual Application Data Flow
-
-Trace the real implementation from beginning to end.
-
-Show what happens when:
-
-1. The application starts.
-2. The ATEM connects.
-3. The ATEM changes Preview.
-4. The ATEM changes Program.
-5. The backend updates the tally state.
-6. The mobile phone connects.
-7. An ESP32 connects.
-8. An ESP32 registers its identity.
-9. The backend sends tally information.
-10. An ESP32 disconnects.
-11. An ESP32 reconnects.
-
-Clearly mark any missing or incomplete stages.
-
-## 12. Testing Readiness
-
-Evaluate the current application against these stages:
-
-STAGE 1 – Backend:
-- Application starts.
-- ATEM connects.
-- Actual Preview and Program states are detected.
-- Correct JSON state is generated.
-
-STAGE 2 – Mobile:
-- Phone connects over Wi-Fi.
-- Receives current tally state.
-- Displays Preview and Live correctly.
-- Recovers after network interruption.
-
-STAGE 3 – ESP32:
-- ESP32 connects over Wi-Fi.
-- Registers with backend.
-- Receives its assigned camera state.
-- Blue LED indicates Preview and Live using different blinking speeds.
-- Connection loss is detected.
-
-STAGE 4 – Multiple devices:
-- Multiple ESP32 devices connect.
-- Each device receives only its assigned camera state.
-- Devices reconnect independently.
-
-STAGE 5 – RGB:
-- RGB LED support.
-- Different colors for Preview, Program and disconnected states.
-
-For every item, mark:
-
-- IMPLEMENTED AND VERIFIED IN CODE.
-- IMPLEMENTED BUT NOT VERIFIED.
-- PARTIALLY IMPLEMENTED.
-- NOT IMPLEMENTED.
-- BLOCKED BY ANOTHER ISSUE.
-
-Remember: reading code does not prove hardware functionality.
-
-## 13. Final Audit Report
-
-Produce the report in this exact structure:
-
-A. Executive Summary
-
-B. Current Project Architecture
-
-C. Complete File and Folder Analysis
-
-D. ATEM Communication Audit
-
-E. Internal Tally Data Structure
-
-F. API and WebSocket Audit
-
-G. ESP32 Integration Audit
-
-H. Mobile Interface Audit
-
-I. Network and Security Audit
-
-J. Code Quality and Identified Problems
-
-K. Actual End-to-End Data Flow
-
-L. Testing Readiness Matrix
-
-M. Critical Issues and Required Changes
-
-N. Recommended Development Roadmap
-
-## 14. Recommended Development Roadmap
-
-After the audit, recommend the smallest logical set of changes required to reach our first successful end-to-end test.
-
-Our immediate goal is NOT RGB LED functionality.
-
-Our immediate goal is:
-
-ATEM → Backend → Phone + One ESP32 → Blue LED.
-
-The phone should display the camera's Preview and Program states.
-
-The ESP32 should be mapped to a camera and blink its blue LED at different speeds depending on whether that camera is in Preview or Program.
-
-We will add RGB LED functionality and multiple ESP32 devices only after this basic system works reliably.
-
-## STRICT INSTRUCTIONS
-
-- Audit the actual current code, not an assumed previous version.
-- Do not modify any files.
-- Do not generate replacement code yet.
-- Do not assume features exist just because they are described in this prompt.
-- Do not claim functionality is verified without running an appropriate test.
-- Do not recommend unnecessary rewrites.
-- Reuse the existing architecture wherever practical.
-- Distinguish confirmed facts from assumptions.
-- Support findings with actual file names, functions and line numbers.
-- If something cannot be determined from the code, explicitly say so.
-
-At the end, provide a concise list of the exact files that need changes and why.
-
-We will review the audit together before implementing anything.
+We will approve the architecture before implementation begins.
