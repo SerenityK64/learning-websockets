@@ -1,0 +1,380 @@
+# COMPLETE CODEBASE AUDIT – NETWORK-BASED BLACKMAGIC ATEM TALLY SYSTEM
+
+You are acting as a Senior Software Architect and Python/FastAPI/ESP32 Network Systems Engineer.
+
+I am developing a custom network-based camera tally system for a Blackmagic ATEM video switcher.
+
+The application has undergone several changes since its previous review. I need you to perform a COMPLETE AUDIT of the CURRENT CODEBASE.
+
+**IMPORTANT: DO NOT MODIFY ANY FILES. DO NOT REFACTOR, REWRITE, DELETE OR CREATE CODE. THIS IS AN AUDIT ONLY.**
+
+Your first responsibility is to understand the existing implementation, architecture, data flow, and current development status.
+
+## 1. Project Objective
+
+The application should eventually work as follows:
+
+Blackmagic ATEM Switcher
+↓
+Python ATEM Communication Layer
+↓
+Application Backend (FastAPI)
+↓
+Structured Camera Tally State
+↓
+Network Communication (WebSocket / HTTP)
+↓
+ESP32 Microcontroller
+↓
+RGB LED Tally Indicator
+
+A mobile phone should also be able to connect to the application over the local network and display a camera tally interface.
+
+The system must support:
+
+- Preview tally state.
+- Program/Live tally state.
+- Camera identification and labels.
+- Multiple ESP32 devices.
+- Mapping individual ESP32 devices to camera labels.
+- Device connection and disconnection detection.
+- Network communication status.
+- Future RGB LED control.
+- Mobile phone monitoring and configuration.
+
+## 2. Hardware and Existing Environment
+
+The current hardware and development environment:
+
+- Blackmagic ATEM 1 M/E Production Studio 4K.
+- ATEM IP: Previously configured as 192.168.10.240.
+- ATEM Advanced Panel.
+- Development computer: Mac.
+- ESP32-WROOM-32 DevKit V1.
+- Currently only ONE ESP32 is available for testing.
+- A mobile phone will be used as a client.
+- ESP32 and phone should communicate with the application over the local network.
+
+Note: Do not assume previously mentioned IP addresses, ports, hostnames or configurations are still current. Inspect the actual code and configuration.
+
+## 3. Audit the Entire Project Structure
+
+Inspect all relevant project files, including:
+
+- Python backend.
+- FastAPI application.
+- ATEM communication implementation.
+- PyATEMMax integration.
+- WebSocket implementation.
+- HTTP endpoints.
+- Frontend HTML, CSS and JavaScript.
+- ESP32-related code, if present.
+- Configuration files.
+- Environment variables.
+- Requirements and dependencies.
+- Logging and error handling.
+
+First provide the complete project directory structure and explain the responsibility of each important file.
+
+Identify obsolete files, duplicate implementations and unused code, but do not delete anything.
+
+## 4. Audit ATEM Communication
+
+Investigate how the application communicates with the Blackmagic ATEM.
+
+Determine:
+
+1. How the ATEM connection is established.
+2. Whether the application uses PyATEMMax correctly.
+3. Whether communication is UDP, TCP or a combination.
+4. How connection and disconnection are detected.
+5. How Preview and Program buses are read.
+6. How camera input IDs are mapped to camera labels.
+7. Whether ATEM state updates are received continuously.
+8. Whether the application can recover after an ATEM disconnection.
+9. Whether threading and asynchronous operations are implemented safely.
+10. Whether any ATEM state-reading errors remain.
+
+Pay particular attention to previous issues involving ATEMConstant values and integer conversion.
+
+Identify whether the application is receiving actual ATEM tally state or simply displaying simulated/test data.
+
+## 5. Audit the Internal Tally Data Structure
+
+Find the exact data structure used to represent the current tally state.
+
+For example, determine whether the application maintains something equivalent to:
+
+- Camera ID.
+- Camera label.
+- Preview status.
+- Program status.
+- ATEM connection status.
+- Device connection status.
+
+Show the ACTUAL structure used in the code.
+
+Explain how the application determines whether a camera is:
+
+- LIVE.
+- PREVIEW.
+- BOTH.
+- OFF.
+
+Check whether Preview and Program states are independent and correctly represented.
+
+Identify any inconsistencies between backend data and frontend expectations.
+
+## 6. Audit FastAPI and Network Endpoints
+
+List every existing HTTP endpoint and WebSocket endpoint.
+
+For each endpoint explain:
+
+- URL and port.
+- HTTP method or WebSocket type.
+- Expected request data.
+- Response format.
+- Purpose.
+- Whether it is currently implemented and functional.
+- Which client consumes it.
+
+Inspect:
+
+- CORS configuration.
+- WebSocket connection management.
+- Client registration.
+- Broadcasting logic.
+- Error handling.
+- Reconnection handling.
+- Multiple-client support.
+
+Determine whether the backend can simultaneously serve a mobile phone and multiple ESP32 devices.
+
+Check whether WebSocket clients receive an initial complete tally state immediately after connecting, rather than waiting for the next ATEM update.
+
+## 7. Audit ESP32 Integration
+
+This is particularly important because ESP32 testing has not yet been completed.
+
+Determine exactly what currently exists for ESP32 integration.
+
+Check:
+
+1. Is ESP32 communication already implemented?
+2. Is there a registration endpoint?
+3. Can an ESP32 identify itself uniquely?
+4. Can an ESP32 register its device ID?
+5. Can the backend associate an ESP32 with a camera label?
+6. Can the backend send Preview and Program states to the ESP32?
+7. Is communication bidirectional?
+8. Is there heartbeat monitoring?
+9. Can the backend detect an ESP32 disconnecting?
+10. Can the ESP32 reconnect automatically?
+11. Is there any authentication or device verification?
+12. Are messages structured consistently?
+
+We currently have only one ESP32 for testing.
+
+The first test should use a simple BLUE LED to represent different states:
+
+- OFF: No tally.
+- Slow blinking: Preview.
+- Fast blinking: Program/Live.
+- Different pattern: Connecting or disconnected.
+
+RGB LED integration will come later.
+
+Do not assume this functionality already exists. Clearly distinguish implemented functionality from planned functionality.
+
+## 8. Audit Mobile Phone Interface
+
+Inspect the current frontend and determine:
+
+- How the mobile interface connects to the backend.
+- Whether it uses WebSockets or HTTP polling.
+- Whether it displays camera labels.
+- Whether it displays Preview and Program states.
+- Whether it handles connection loss.
+- Whether it reconnects automatically.
+- Whether it works on a phone browser over the local Wi-Fi network.
+- Whether the interface is responsive.
+- Whether it can configure ESP32-to-camera mapping.
+
+Identify any problems that could prevent a phone from connecting.
+
+## 9. Network Architecture and Security
+
+Review the network implementation.
+
+Check:
+
+- Static IP assumptions.
+- Dynamic IP handling.
+- Port configuration.
+- Local network accessibility.
+- Host binding (127.0.0.1 versus 0.0.0.0).
+- Firewall considerations.
+- Device identification.
+- Authentication.
+- WebSocket security.
+- Potential unauthorized device registration.
+
+Recommend a secure and practical architecture for communication between the Mac, phone and ESP32.
+
+Do not expose passwords, API keys or secret environment variable values in your report.
+
+## 10. Code Quality and Reliability
+
+Look for:
+
+- Race conditions.
+- Threading problems.
+- Asyncio misuse.
+- Blocking operations.
+- Memory leaks.
+- WebSocket cleanup issues.
+- Unhandled exceptions.
+- Duplicate connections.
+- Stale tally states.
+- Incorrect camera mappings.
+- Inconsistent JSON formats.
+- Missing validation.
+- Hardcoded IP addresses.
+- Unused dependencies.
+
+Classify issues as:
+
+- CRITICAL – Prevents core functionality.
+- HIGH – Likely to cause operational problems.
+- MEDIUM – Needs improvement before deployment.
+- LOW – Code quality or future maintainability.
+
+For every issue, provide the file name, relevant function and approximate line number.
+
+## 11. Actual Application Data Flow
+
+Trace the real implementation from beginning to end.
+
+Show what happens when:
+
+1. The application starts.
+2. The ATEM connects.
+3. The ATEM changes Preview.
+4. The ATEM changes Program.
+5. The backend updates the tally state.
+6. The mobile phone connects.
+7. An ESP32 connects.
+8. An ESP32 registers its identity.
+9. The backend sends tally information.
+10. An ESP32 disconnects.
+11. An ESP32 reconnects.
+
+Clearly mark any missing or incomplete stages.
+
+## 12. Testing Readiness
+
+Evaluate the current application against these stages:
+
+STAGE 1 – Backend:
+- Application starts.
+- ATEM connects.
+- Actual Preview and Program states are detected.
+- Correct JSON state is generated.
+
+STAGE 2 – Mobile:
+- Phone connects over Wi-Fi.
+- Receives current tally state.
+- Displays Preview and Live correctly.
+- Recovers after network interruption.
+
+STAGE 3 – ESP32:
+- ESP32 connects over Wi-Fi.
+- Registers with backend.
+- Receives its assigned camera state.
+- Blue LED indicates Preview and Live using different blinking speeds.
+- Connection loss is detected.
+
+STAGE 4 – Multiple devices:
+- Multiple ESP32 devices connect.
+- Each device receives only its assigned camera state.
+- Devices reconnect independently.
+
+STAGE 5 – RGB:
+- RGB LED support.
+- Different colors for Preview, Program and disconnected states.
+
+For every item, mark:
+
+- IMPLEMENTED AND VERIFIED IN CODE.
+- IMPLEMENTED BUT NOT VERIFIED.
+- PARTIALLY IMPLEMENTED.
+- NOT IMPLEMENTED.
+- BLOCKED BY ANOTHER ISSUE.
+
+Remember: reading code does not prove hardware functionality.
+
+## 13. Final Audit Report
+
+Produce the report in this exact structure:
+
+A. Executive Summary
+
+B. Current Project Architecture
+
+C. Complete File and Folder Analysis
+
+D. ATEM Communication Audit
+
+E. Internal Tally Data Structure
+
+F. API and WebSocket Audit
+
+G. ESP32 Integration Audit
+
+H. Mobile Interface Audit
+
+I. Network and Security Audit
+
+J. Code Quality and Identified Problems
+
+K. Actual End-to-End Data Flow
+
+L. Testing Readiness Matrix
+
+M. Critical Issues and Required Changes
+
+N. Recommended Development Roadmap
+
+## 14. Recommended Development Roadmap
+
+After the audit, recommend the smallest logical set of changes required to reach our first successful end-to-end test.
+
+Our immediate goal is NOT RGB LED functionality.
+
+Our immediate goal is:
+
+ATEM → Backend → Phone + One ESP32 → Blue LED.
+
+The phone should display the camera's Preview and Program states.
+
+The ESP32 should be mapped to a camera and blink its blue LED at different speeds depending on whether that camera is in Preview or Program.
+
+We will add RGB LED functionality and multiple ESP32 devices only after this basic system works reliably.
+
+## STRICT INSTRUCTIONS
+
+- Audit the actual current code, not an assumed previous version.
+- Do not modify any files.
+- Do not generate replacement code yet.
+- Do not assume features exist just because they are described in this prompt.
+- Do not claim functionality is verified without running an appropriate test.
+- Do not recommend unnecessary rewrites.
+- Reuse the existing architecture wherever practical.
+- Distinguish confirmed facts from assumptions.
+- Support findings with actual file names, functions and line numbers.
+- If something cannot be determined from the code, explicitly say so.
+
+At the end, provide a concise list of the exact files that need changes and why.
+
+We will review the audit together before implementing anything.
