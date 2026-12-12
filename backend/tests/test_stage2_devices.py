@@ -114,8 +114,10 @@ class DeviceConfigurationTests(unittest.TestCase):
         return {
             "ATEM_IP": "192.0.2.1",
             "PUBLIC_BASE_URL": "",
-            "CAMERA_COUNT": "2",
-            "CAMERA_LABELS": "First,Second",
+            "CAMERAS_JSON": (
+                '[{"source":1,"label":"First"},'
+                '{"source":2,"label":"Second"}]'
+            ),
             "LOG_LEVEL": "INFO",
             "ESP32_HEARTBEAT_INTERVAL_SECONDS": "5",
             "ESP32_DEVICE_TIMEOUT_SECONDS": "15",
@@ -202,6 +204,15 @@ class DeviceRegistryTests(unittest.TestCase):
         assert disconnected is not None
         self.assertFalse(disconnected.connected)
 
+    def test_snapshots_return_all_configured_devices(self) -> None:
+        registry = DeviceRegistry(device_settings().devices)
+
+        statuses = registry.snapshots()
+
+        self.assertEqual(len(statuses), 1)
+        self.assertEqual(statuses[0].device_id, DEVICE_ID)
+        self.assertEqual(statuses[0].assigned_source, 2)
+
 
 class DeviceWebSocketTests(unittest.TestCase):
     def setUp(self) -> None:
@@ -240,6 +251,31 @@ class DeviceWebSocketTests(unittest.TestCase):
     def test_valid_authentication_delivers_initial_tally(self) -> None:
         self.application.set_tally(program=1, preview=1)
         self.assert_initial_state("off", program=False, preview=False)
+
+    def test_device_monitor_lists_configured_device_without_secrets(self) -> None:
+        response = self.application.client.get("/api/devices")
+
+        self.assertEqual(response.status_code, 200)
+        payload = response.json()
+        self.assertEqual(payload["heartbeat_interval_seconds"], 0.1)
+        self.assertEqual(payload["timeout_seconds"], 1.0)
+        self.assertEqual(payload["devices"], [{
+            "device_id": DEVICE_ID,
+            "source": 2,
+            "camera_label": "Camera 2",
+            "connected": False,
+            "heartbeat_age_seconds": None,
+            "connected_at": None,
+            "remote_address": None,
+        }])
+        self.assertNotIn(DEVICE_TOKEN, response.text)
+        self.assertNotIn("connection_id", response.text)
+
+    def test_device_monitor_page_is_available(self) -> None:
+        response = self.application.client.get("/devices")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("ESP device monitor", response.text)
 
     def test_invalid_token_is_rejected_before_acceptance(self) -> None:
         with self.assertRaises(WebSocketDisconnect) as raised:

@@ -54,3 +54,38 @@ export function parseNetworkStatus(value) {
         app_ip: nullableString(value.app_ip),
     };
 }
+export function parseDeviceMonitor(value) {
+    if (!isRecord(value)
+        || typeof value.heartbeat_interval_seconds !== "number"
+        || typeof value.timeout_seconds !== "number"
+        || !Array.isArray(value.devices)) {
+        throw new Error("Invalid device monitor response");
+    }
+    const devices = value.devices.map((device) => {
+        if (!isRecord(device)
+            || typeof device.device_id !== "string"
+            || typeof device.source !== "number"
+            || typeof device.camera_label !== "string"
+            || typeof device.connected !== "boolean") {
+            throw new Error("Invalid device status");
+        }
+        return {
+            device_id: device.device_id,
+            source: device.source,
+            camera_label: device.camera_label,
+            connected: device.connected,
+            heartbeat_age_seconds: typeof device.heartbeat_age_seconds === "number"
+                ? device.heartbeat_age_seconds
+                : null,
+            connected_at: typeof device.connected_at === "number"
+                ? device.connected_at
+                : null,
+            remote_address: nullableString(device.remote_address),
+        };
+    });
+    return {
+        heartbeat_interval_seconds: value.heartbeat_interval_seconds,
+        timeout_seconds: value.timeout_seconds,
+        devices,
+    };
+}

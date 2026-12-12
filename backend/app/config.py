@@ -85,26 +85,6 @@ def _explicit_cameras(value: str) -> tuple[CameraConfig, ...]:
     return tuple(cameras)
 
 
-def _legacy_cameras() -> tuple[CameraConfig, ...]:
-    camera_count = int(os.getenv("CAMERA_COUNT", "5"))
-    if camera_count < 1:
-        raise ValueError("CAMERA_COUNT must be at least 1.")
-    labels = [
-        value.strip()
-        for value in os.getenv("CAMERA_LABELS", "").split(",")
-        if value.strip()
-    ]
-    if len(labels) < camera_count:
-        labels.extend(
-            f"Camera {index}"
-            for index in range(len(labels) + 1, camera_count + 1)
-        )
-    return tuple(
-        CameraConfig(source=source, label=labels[source - 1])
-        for source in range(1, camera_count + 1)
-    )
-
-
 def _devices(
     value: str,
     cameras: tuple[CameraConfig, ...],
@@ -167,7 +147,9 @@ def _positive_float(name: str, default: str) -> float:
 
 def load_settings() -> Settings:
     cameras_json = os.getenv("CAMERAS_JSON", "").strip()
-    cameras = _explicit_cameras(cameras_json) if cameras_json else _legacy_cameras()
+    if not cameras_json:
+        raise ValueError("CAMERAS_JSON is required.")
+    cameras = _explicit_cameras(cameras_json)
     heartbeat_interval = _positive_float(
         "ESP32_HEARTBEAT_INTERVAL_SECONDS",
         "5",

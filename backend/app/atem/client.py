@@ -35,7 +35,7 @@ class ATEMClient:
 
             while not stop_event.is_set():
                 self._read_state()
-                if stop_event.wait(0.25):
+                if stop_event.wait(0.15):
                     break
         except Exception:
             self._clear_tally(

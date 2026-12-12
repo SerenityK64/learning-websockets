@@ -18,6 +18,8 @@ from .logging_config import logger
 from .models import (
     DeviceHeartbeat,
     DeviceHeartbeatAck,
+    DeviceMonitorResponse,
+    DeviceStatusResponse,
     DeviceTallyMessage,
     MonitorState,
     NetworkStatus,
@@ -105,6 +107,10 @@ def register_routes(
     async def producer_dashboard():
         return FileResponse(FRONTEND_DIR / "producer.html")
 
+    @app.get("/devices")
+    async def device_monitor():
+        return FileResponse(FRONTEND_DIR / "devices.html")
+
     @app.get("/pair/{token}")
     async def pairing_page(token: str):
         if pairings.find(token) is None:
@@ -148,6 +154,34 @@ def register_routes(
             {"source": camera.source, "label": camera.label}
             for camera in settings.cameras
         ]
+
+    @app.get("/api/devices", response_model=DeviceMonitorResponse)
+    async def get_devices():
+        now = time.monotonic()
+        return DeviceMonitorResponse(
+            heartbeat_interval_seconds=settings.heartbeat_interval,
+            timeout_seconds=settings.device_timeout,
+            devices=[
+                DeviceStatusResponse(
+                    device_id=device.device_id,
+                    source=device.assigned_source,
+                    camera_label=(
+                        camera.label
+                        if (camera := settings.camera(device.assigned_source))
+                        else f"Source {device.assigned_source}"
+                    ),
+                    connected=device.connected,
+                    heartbeat_age_seconds=(
+                        max(0.0, now - device.last_heartbeat)
+                        if device.last_heartbeat is not None
+                        else None
+                    ),
+                    connected_at=device.connected_at,
+                    remote_address=device.remote_address,
+                )
+                for device in devices.snapshots()
+            ],
+        )
 
     @app.websocket("/ws")
     async def websocket_status(websocket: WebSocket):

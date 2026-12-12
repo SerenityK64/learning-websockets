@@ -151,3 +151,7 @@ class DeviceRegistry:
         with self._lock:
             current = self._devices.get(device_id)
             return replace(current) if current is not None else None
+
+    def snapshots(self) -> tuple[DeviceStatus, ...]:
+        with self._lock:
+            return tuple(replace(status) for status in self._devices.values())

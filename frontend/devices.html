@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0e1114">
+  <title>ESP Devices · ATEM Tally</title>
+  <link rel="stylesheet" href="/static/styles.css?v=4">
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"></span>ATEM Tally</a>
+      <span id="monitor-status" class="status-pill">Loading devices</span>
+    </header>
+
+    <section class="page-heading">
+      <span class="eyebrow">System health</span>
+      <h1>ESP device monitor</h1>
+      <p>Live connection and heartbeat status for every configured hardware tally device.</p>
+    </section>
+
+    <section class="device-summary" aria-label="Device summary">
+      <article class="summary-card"><span class="eyebrow">Configured</span><strong id="configured-count">—</strong></article>
+      <article class="summary-card"><span class="eyebrow">Online</span><strong id="online-count">—</strong></article>
+      <article class="summary-card"><span class="eyebrow">Attention</span><strong id="attention-count">—</strong></article>
+    </section>
+
+    <section id="device-grid" class="device-grid" aria-live="polite"></section>
+    <p id="monitor-message" class="device-monitor-message">Loading device status…</p>
+  </main>
+  <script type="module" src="/static/dist/devices.js?v=1"></script>
+</body>
+</html>

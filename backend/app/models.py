@@ -32,6 +32,22 @@ class NetworkStatus(BaseModel):
     app_ip: str | None = None
 
 
+class DeviceStatusResponse(BaseModel):
+    device_id: str
+    source: int = Field(ge=1)
+    camera_label: str
+    connected: bool
+    heartbeat_age_seconds: float | None = Field(default=None, ge=0)
+    connected_at: float | None = None
+    remote_address: str | None = None
+
+
+class DeviceMonitorResponse(BaseModel):
+    heartbeat_interval_seconds: float = Field(gt=0)
+    timeout_seconds: float = Field(gt=0)
+    devices: list[DeviceStatusResponse]
+
+
 TallyState = Literal["disconnected", "both", "program", "preview", "off"]
 
 

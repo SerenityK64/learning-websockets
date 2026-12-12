@@ -141,25 +141,6 @@ class ATEMStateTests(unittest.TestCase):
 
 
 class CameraMappingTests(unittest.TestCase):
-    def test_legacy_configuration_remains_sequential(self) -> None:
-        environment = {
-            "ATEM_IP": "192.0.2.1",
-            "PUBLIC_BASE_URL": "",
-            "CAMERA_COUNT": "2",
-            "CAMERA_LABELS": "First,Second",
-            "LOG_LEVEL": "INFO",
-        }
-        with patch.dict(os.environ, environment, clear=True):
-            loaded = load_settings()
-
-        self.assertEqual(
-            loaded.cameras,
-            (
-                CameraConfig(source=1, label="First"),
-                CameraConfig(source=2, label="Second"),
-            ),
-        )
-
     def test_explicit_configuration_supports_sparse_sources(self) -> None:
         environment = {
             "ATEM_IP": "192.0.2.1",
