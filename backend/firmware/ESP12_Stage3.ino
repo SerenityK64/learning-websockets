@@ -1,5 +1,5 @@
 
-#include <WiFi.h>
+#include <ESP8266WiFi.h>
 #include <WebSocketsClient.h>
 #include <ArduinoJson.h>
 #include <Adafruit_NeoPixel.h>
@@ -16,17 +16,17 @@ const char* SERVER_HOST = "172.16.100.90";
 const uint16_t SERVER_PORT = 8001;
 
 // Device identity (must match backend .env)
-const char* DEVICE_ID = "esp32-01";
-const char* DEVICE_TOKEN = "REPLACE_WITH_YOUR_SECRET_TOKEN";
+const char* DEVICE_ID = "esp12-03";
+const char* DEVICE_TOKEN = "REPLACE_WITH_YOUR_SECRET_TOKEN_3";
 
 // Backend WebSocket endpoint
-const char* WS_PATH = "/ws/device/esp32-01";
+const char* WS_PATH = "/ws/device/esp12-03";
 
 // Onboard blue LED
 #define LED_PIN 2
 
 // External RGB LED strip
-#define STRIP_PIN 18
+#define STRIP_PIN D2
 #define STRIP_COUNT 3
 
 Adafruit_NeoPixel strip(
@@ -81,6 +81,8 @@ void setAllStripLEDs(uint32_t color) {
   strip.show();
 }
 
+
+
 void updateLED() {
   unsigned long now = millis();
   if (tallyState != previousTallyState) {
@@ -124,7 +126,7 @@ void updateLED() {
   }
 
   // Onboard ESP32 LED
-  digitalWrite(LED_PIN, outputState ? HIGH : LOW);
+  digitalWrite(LED_PIN, outputState ? LOW : HIGH);
 
   // External RGB LED strip
   if (!stripInitialized || stripColor != lastStripColor) {
@@ -389,8 +391,8 @@ void setup() {
 
   Serial.println();
   Serial.println("================================");
-  Serial.println("ESP32 TALLY CLIENT");
-  Serial.println("Device: esp32-01");
+  Serial.println("ESP12E TALLY CLIENT");
+  Serial.println("Device: esp12-03");
   Serial.println("Camera: Stage_3");
   Serial.println("ATEM Source: 3");
   Serial.println("================================");
