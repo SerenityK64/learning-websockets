@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0e1114">
+  <title>ATEM Tally</title>
+  <link rel="stylesheet" href="/static/styles.css?v=3">
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"></span>ATEM Tally</a>
+      <span id="backend-status" class="status-pill">Backend connecting</span>
+    </header>
+
+    <section class="utility-heading">
+      <h1>Live Streaming Production Utility</h1>
+    </section>
+
+    <section class="connection-grid" aria-label="Connection status">
+      <article class="connection-panel">
+        <div class="connection-panel-head"><span class="eyebrow">Switcher connection</span><span id="atem-status" class="status-pill">Checking ATEM</span></div>
+        <div class="connection-primary"><span>ATEM IP</span><strong id="atem-ip">Checking…</strong></div>
+        <p id="atem-message" class="connection-message">Waiting for switcher status…</p>
+      </article>
+      <article class="connection-panel">
+        <div class="connection-panel-head"><span class="eyebrow">Operator network</span><span id="wifi-status" class="status-pill">Checking Wi-Fi</span></div>
+        <div class="network-details">
+          <div><span>Wi-Fi network</span><strong id="wifi-name">Checking…</strong></div>
+          <div><span>Interface</span><strong id="wifi-interface">Checking…</strong></div>
+          <div><span>Signal strength</span><strong id="wifi-signal">Checking…</strong><div class="signal-track" role="progressbar" aria-label="Wi-Fi signal strength" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="wifi-signal-bar"></span></div></div>
+          <div><span>Serving IP</span><strong id="app-ip">Checking…</strong></div>
+        </div>
+        <div class="serving-address"><span>Phone address</span><a id="app-url" href="#">Checking…</a></div>
+        <p id="mobile-instruction" class="connection-message">Checking which network camera phones must join…</p>
+      </article>
+    </section>
+
+    <nav class="action-row" aria-label="Application views">
+      <a class="action" href="/producer">
+        <div><span class="eyebrow">Control view</span><strong>Producer</strong></div>
+        <span>Monitor every configured source and generate a camera-specific QR pairing.</span>
+        <span class="action-arrow" aria-hidden="true">→</span>
+      </a>
+      <a class="action" href="/producer#pairing">
+        <div><span class="eyebrow">Operator view</span><strong>Camera tally</strong></div>
+        <span>Camera operators enter through a QR code issued from the producer view.</span>
+        <span class="action-arrow" aria-hidden="true">↗</span>
+      </a>
+      <a class="action" href="/devices">
+        <div><span class="eyebrow">System health</span><strong>ESP devices</strong></div>
+        <span>See active connections, heartbeat health, source assignments, and device addresses.</span>
+        <span class="action-arrow" aria-hidden="true">→</span>
+      </a>
+    </nav>
+
+    <section class="live-strip compact" aria-label="Current switcher state">
+      <div class="live-cell"><span class="eyebrow">Program</span><strong id="program">Waiting</strong></div>
+      <div class="live-cell"><span class="eyebrow">Preview</span><strong id="preview">Waiting</strong></div>
+    </section>
+  </main>
+  <script type="module" src="/static/dist/index.js?v=3"></script>
+</body>
+</html>

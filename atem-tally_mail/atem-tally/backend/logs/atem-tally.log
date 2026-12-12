@@ -1,0 +1,15 @@
+2026-12-12 18:23:22,803 INFO app.atem.client: Connecting to ATEM at 192.168.10.240
+2026-12-12 18:23:22,804 INFO atem_monitor: ATEM Tally started
+2026-12-12 18:23:22,804 INFO ATEMConnectionManager: Starting connection with ATEM switcher on 192.168.10.240
+2026-12-12 18:23:22,806 INFO ATEMConnectionManager: Connecting for the first time
+2026-12-12 18:23:22,806 INFO ATEMsocket: Connecting to 192.168.10.240:9910
+2026-12-12 18:23:22,807 INFO ATEMConnectionManager: Sending HELLO packet
+2026-12-12 18:23:27,808 WARNING ATEMConnectionManager: Connection has timed out - reconnecting
+2026-12-12 18:23:27,808 INFO ATEMsocket: Connecting to 192.168.10.240:9910
+2026-12-12 18:23:27,809 INFO ATEMConnectionManager: Sending HELLO packet
+2026-12-12 18:23:32,810 WARNING ATEMConnectionManager: Connection has timed out - reconnecting
+2026-12-12 18:23:32,810 INFO ATEMsocket: Connecting to 192.168.10.240:9910
+2026-12-12 18:23:32,810 INFO ATEMConnectionManager: Sending HELLO packet
+2026-12-12 18:23:37,810 WARNING ATEMConnectionManager: Connection has timed out - reconnecting
+2026-12-12 18:23:37,810 INFO ATEMsocket: Connecting to 192.168.10.240:9910
+2026-12-12 18:23:37,811 INFO ATEMConnectionManager: Sending HELLO packet

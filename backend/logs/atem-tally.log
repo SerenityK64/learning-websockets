@@ -677,3 +677,228 @@
 2026-12-12 17:53:21,213 WARNING ATEMConnectionManager: Connection has timed out - reconnecting
 2026-12-12 17:53:21,214 INFO ATEMsocket: Connecting to 192.168.10.240:9910
 2026-12-12 17:53:21,214 INFO ATEMConnectionManager: Sending HELLO packet
+2026-12-12 18:04:21,912 INFO atem_monitor: ATEM Tally started
+2026-12-12 18:04:21,912 INFO app.atem.client: Connecting to ATEM at 192.168.10.240
+2026-12-12 18:04:21,913 INFO ATEMConnectionManager: Starting connection with ATEM switcher on 192.168.10.240
+2026-12-12 18:04:21,914 INFO ATEMConnectionManager: Connecting for the first time
+2026-12-12 18:04:21,915 INFO ATEMsocket: Connecting to 192.168.10.240:9910
+2026-12-12 18:04:21,915 INFO ATEMConnectionManager: Sending HELLO packet
+2026-12-12 18:04:26,916 WARNING ATEMConnectionManager: Connection has timed out - reconnecting
+2026-12-12 18:04:26,916 INFO ATEMsocket: Connecting to 192.168.10.240:9910
+2026-12-12 18:04:26,916 INFO ATEMConnectionManager: Sending HELLO packet
+2026-12-12 18:04:31,917 WARNING ATEMConnectionManager: Connection has timed out - reconnecting
+2026-12-12 18:04:31,918 INFO ATEMsocket: Connecting to 192.168.10.240:9910
+2026-12-12 18:04:31,918 INFO ATEMConnectionManager: Sending HELLO packet
+2026-12-12 18:04:36,919 WARNING ATEMConnectionManager: Connection has timed out - reconnecting
+2026-12-12 18:04:36,919 INFO ATEMsocket: Connecting to 192.168.10.240:9910
+2026-12-12 18:04:36,920 INFO ATEMConnectionManager: Sending HELLO packet
+2026-12-12 18:04:41,920 WARNING ATEMConnectionManager: Connection has timed out - reconnecting
+2026-12-12 18:04:41,920 INFO ATEMsocket: Connecting to 192.168.10.240:9910
+2026-12-12 18:04:41,920 INFO ATEMConnectionManager: Sending HELLO packet
+2026-12-12 18:04:46,064 INFO atem_monitor: Producer WebSocket connected: Address(host='127.0.0.1', port=49945)
+2026-12-12 18:04:46,920 WARNING ATEMConnectionManager: Connection has timed out - reconnecting
+2026-12-12 18:04:46,921 INFO ATEMsocket: Connecting to 192.168.10.240:9910
+2026-12-12 18:04:46,921 INFO ATEMConnectionManager: Sending HELLO packet
+2026-12-12 18:04:51,922 WARNING ATEMConnectionManager: Connection has timed out - reconnecting
+2026-12-12 18:04:51,922 INFO ATEMsocket: Connecting to 192.168.10.240:9910
+2026-12-12 18:04:51,922 INFO ATEMConnectionManager: Sending HELLO packet
+2026-12-12 18:04:53,035 INFO atem_monitor: Producer WebSocket connected: Address(host='127.0.0.1', port=60472)
+2026-12-12 18:04:53,080 INFO atem_monitor: Producer WebSocket disconnected: Address(host='127.0.0.1', port=49945)
+2026-12-12 18:04:56,923 WARNING ATEMConnectionManager: Connection has timed out - reconnecting
+2026-12-12 18:04:56,923 INFO ATEMsocket: Connecting to 192.168.10.240:9910
+2026-12-12 18:04:56,923 INFO ATEMConnectionManager: Sending HELLO packet
+2026-12-12 18:05:01,924 WARNING ATEMConnectionManager: Connection has timed out - reconnecting
+2026-12-12 18:05:01,924 INFO ATEMsocket: Connecting to 192.168.10.240:9910
+2026-12-12 18:05:01,924 INFO ATEMConnectionManager: Sending HELLO packet
+2026-12-12 18:05:02,549 INFO atem_monitor: Producer WebSocket connected: Address(host='127.0.0.1', port=49670)
+2026-12-12 18:05:02,642 INFO atem_monitor: Producer WebSocket disconnected: Address(host='127.0.0.1', port=60472)
+2026-12-12 18:05:04,376 INFO atem_monitor: Producer WebSocket disconnected: Address(host='127.0.0.1', port=49670)
+2026-12-12 18:05:06,926 WARNING ATEMConnectionManager: Connection has timed out - reconnecting
+2026-12-12 18:05:06,926 INFO ATEMsocket: Connecting to 192.168.10.240:9910
+2026-12-12 18:05:06,927 INFO ATEMConnectionManager: Sending HELLO packet
+2026-12-12 18:05:11,926 WARNING ATEMConnectionManager: Connection has timed out - reconnecting
+2026-12-12 18:05:11,926 INFO ATEMsocket: Connecting to 192.168.10.240:9910
+2026-12-12 18:05:11,927 INFO ATEMConnectionManager: Sending HELLO packet
+2026-12-12 18:05:16,927 WARNING ATEMConnectionManager: Connection has timed out - reconnecting
+2026-12-12 18:05:16,927 INFO ATEMsocket: Connecting to 192.168.10.240:9910
+2026-12-12 18:05:16,927 INFO ATEMConnectionManager: Sending HELLO packet
+2026-12-12 18:05:21,928 WARNING ATEMConnectionManager: Connection has timed out - reconnecting
+2026-12-12 18:05:21,928 INFO ATEMsocket: Connecting to 192.168.10.240:9910
+2026-12-12 18:05:21,929 INFO ATEMConnectionManager: Sending HELLO packet
+2026-12-12 18:05:26,929 WARNING ATEMConnectionManager: Connection has timed out - reconnecting
+2026-12-12 18:05:26,929 INFO ATEMsocket: Connecting to 192.168.10.240:9910
+2026-12-12 18:05:26,930 INFO ATEMConnectionManager: Sending HELLO packet
+2026-12-12 18:05:31,931 WARNING ATEMConnectionManager: Connection has timed out - reconnecting
+2026-12-12 18:05:31,931 INFO ATEMsocket: Connecting to 192.168.10.240:9910
+2026-12-12 18:05:31,932 INFO ATEMConnectionManager: Sending HELLO packet
+2026-12-12 18:05:36,933 WARNING ATEMConnectionManager: Connection has timed out - reconnecting
+2026-12-12 18:05:36,933 INFO ATEMsocket: Connecting to 192.168.10.240:9910
+2026-12-12 18:05:36,934 INFO ATEMConnectionManager: Sending HELLO packet
+2026-12-12 18:05:41,935 WARNING ATEMConnectionManager: Connection has timed out - reconnecting
+2026-12-12 18:05:41,936 INFO ATEMsocket: Connecting to 192.168.10.240:9910
+2026-12-12 18:05:41,937 INFO ATEMConnectionManager: Sending HELLO packet
+2026-12-12 18:05:46,936 WARNING ATEMConnectionManager: Connection has timed out - reconnecting
+2026-12-12 18:05:46,937 INFO ATEMsocket: Connecting to 192.168.10.240:9910
+2026-12-12 18:05:46,938 INFO ATEMConnectionManager: Sending HELLO packet
+2026-12-12 18:05:51,937 WARNING ATEMConnectionManager: Connection has timed out - reconnecting
+2026-12-12 18:05:51,938 INFO ATEMsocket: Connecting to 192.168.10.240:9910
+2026-12-12 18:05:51,939 INFO ATEMConnectionManager: Sending HELLO packet
+2026-12-12 18:05:56,940 WARNING ATEMConnectionManager: Connection has timed out - reconnecting
+2026-12-12 18:05:56,940 INFO ATEMsocket: Connecting to 192.168.10.240:9910
+2026-12-12 18:05:56,942 INFO ATEMConnectionManager: Sending HELLO packet
+2026-12-12 18:06:01,941 WARNING ATEMConnectionManager: Connection has timed out - reconnecting
+2026-12-12 18:06:01,942 INFO ATEMsocket: Connecting to 192.168.10.240:9910
+2026-12-12 18:06:01,943 INFO ATEMConnectionManager: Sending HELLO packet
+2026-12-12 18:06:06,943 WARNING ATEMConnectionManager: Connection has timed out - reconnecting
+2026-12-12 18:06:06,943 INFO ATEMsocket: Connecting to 192.168.10.240:9910
+2026-12-12 18:06:06,944 INFO ATEMConnectionManager: Sending HELLO packet
+2026-12-12 18:06:11,944 WARNING ATEMConnectionManager: Connection has timed out - reconnecting
+2026-12-12 18:06:11,944 INFO ATEMsocket: Connecting to 192.168.10.240:9910
+2026-12-12 18:06:11,945 INFO ATEMConnectionManager: Sending HELLO packet
+2026-12-12 18:06:16,945 WARNING ATEMConnectionManager: Connection has timed out - reconnecting
+2026-12-12 18:06:16,946 INFO ATEMsocket: Connecting to 192.168.10.240:9910
+2026-12-12 18:06:16,946 INFO ATEMConnectionManager: Sending HELLO packet
+2026-12-12 18:06:21,947 WARNING ATEMConnectionManager: Connection has timed out - reconnecting
+2026-12-12 18:06:21,948 INFO ATEMsocket: Connecting to 192.168.10.240:9910
+2026-12-12 18:06:21,948 INFO ATEMConnectionManager: Sending HELLO packet
+2026-12-12 18:06:26,949 WARNING ATEMConnectionManager: Connection has timed out - reconnecting
+2026-12-12 18:06:26,949 INFO ATEMsocket: Connecting to 192.168.10.240:9910
+2026-12-12 18:06:26,950 INFO ATEMConnectionManager: Sending HELLO packet
+2026-12-12 18:06:31,951 WARNING ATEMConnectionManager: Connection has timed out - reconnecting
+2026-12-12 18:06:31,952 INFO ATEMsocket: Connecting to 192.168.10.240:9910
+2026-12-12 18:06:31,952 INFO ATEMConnectionManager: Sending HELLO packet
+2026-12-12 18:06:36,952 WARNING ATEMConnectionManager: Connection has timed out - reconnecting
+2026-12-12 18:06:36,953 INFO ATEMsocket: Connecting to 192.168.10.240:9910
+2026-12-12 18:06:36,954 INFO ATEMConnectionManager: Sending HELLO packet
+2026-12-12 18:06:41,954 WARNING ATEMConnectionManager: Connection has timed out - reconnecting
+2026-12-12 18:06:41,954 INFO ATEMsocket: Connecting to 192.168.10.240:9910
+2026-12-12 18:06:41,955 INFO ATEMConnectionManager: Sending HELLO packet
+2026-12-12 18:06:46,955 WARNING ATEMConnectionManager: Connection has timed out - reconnecting
+2026-12-12 18:06:46,956 INFO ATEMsocket: Connecting to 192.168.10.240:9910
+2026-12-12 18:06:46,956 INFO ATEMConnectionManager: Sending HELLO packet
+2026-12-12 18:06:51,956 WARNING ATEMConnectionManager: Connection has timed out - reconnecting
+2026-12-12 18:06:51,957 INFO ATEMsocket: Connecting to 192.168.10.240:9910
+2026-12-12 18:06:51,957 INFO ATEMConnectionManager: Sending HELLO packet
+2026-12-12 18:06:56,957 WARNING ATEMConnectionManager: Connection has timed out - reconnecting
+2026-12-12 18:06:56,958 INFO ATEMsocket: Connecting to 192.168.10.240:9910
+2026-12-12 18:06:56,959 INFO ATEMConnectionManager: Sending HELLO packet
+2026-12-12 18:07:01,966 WARNING ATEMConnectionManager: Connection has timed out - reconnecting
+2026-12-12 18:07:01,967 INFO ATEMsocket: Connecting to 192.168.10.240:9910
+2026-12-12 18:07:01,967 INFO ATEMConnectionManager: Sending HELLO packet
+2026-12-12 18:07:06,967 WARNING ATEMConnectionManager: Connection has timed out - reconnecting
+2026-12-12 18:07:06,968 INFO ATEMsocket: Connecting to 192.168.10.240:9910
+2026-12-12 18:07:06,969 INFO ATEMConnectionManager: Sending HELLO packet
+2026-12-12 18:07:11,970 WARNING ATEMConnectionManager: Connection has timed out - reconnecting
+2026-12-12 18:07:11,971 INFO ATEMsocket: Connecting to 192.168.10.240:9910
+2026-12-12 18:07:11,971 INFO ATEMConnectionManager: Sending HELLO packet
+2026-12-12 18:07:16,972 WARNING ATEMConnectionManager: Connection has timed out - reconnecting
+2026-12-12 18:07:16,973 INFO ATEMsocket: Connecting to 192.168.10.240:9910
+2026-12-12 18:07:16,973 INFO ATEMConnectionManager: Sending HELLO packet
+2026-12-12 18:07:21,974 WARNING ATEMConnectionManager: Connection has timed out - reconnecting
+2026-12-12 18:07:21,975 INFO ATEMsocket: Connecting to 192.168.10.240:9910
+2026-12-12 18:07:21,975 INFO ATEMConnectionManager: Sending HELLO packet
+2026-12-12 18:07:26,976 WARNING ATEMConnectionManager: Connection has timed out - reconnecting
+2026-12-12 18:07:26,977 INFO ATEMsocket: Connecting to 192.168.10.240:9910
+2026-12-12 18:07:26,978 INFO ATEMConnectionManager: Sending HELLO packet
+2026-12-12 18:07:31,977 WARNING ATEMConnectionManager: Connection has timed out - reconnecting
+2026-12-12 18:07:31,978 INFO ATEMsocket: Connecting to 192.168.10.240:9910
+2026-12-12 18:07:31,979 INFO ATEMConnectionManager: Sending HELLO packet
+2026-12-12 18:07:36,978 WARNING ATEMConnectionManager: Connection has timed out - reconnecting
+2026-12-12 18:07:36,978 INFO ATEMsocket: Connecting to 192.168.10.240:9910
+2026-12-12 18:07:36,979 INFO ATEMConnectionManager: Sending HELLO packet
+2026-12-12 18:07:41,979 WARNING ATEMConnectionManager: Connection has timed out - reconnecting
+2026-12-12 18:07:41,979 INFO ATEMsocket: Connecting to 192.168.10.240:9910
+2026-12-12 18:07:41,980 INFO ATEMConnectionManager: Sending HELLO packet
+2026-12-12 18:07:46,980 WARNING ATEMConnectionManager: Connection has timed out - reconnecting
+2026-12-12 18:07:46,980 INFO ATEMsocket: Connecting to 192.168.10.240:9910
+2026-12-12 18:07:46,981 INFO ATEMConnectionManager: Sending HELLO packet
+2026-12-12 18:07:51,981 WARNING ATEMConnectionManager: Connection has timed out - reconnecting
+2026-12-12 18:07:51,982 INFO ATEMsocket: Connecting to 192.168.10.240:9910
+2026-12-12 18:07:51,983 INFO ATEMConnectionManager: Sending HELLO packet
+2026-12-12 18:07:56,983 WARNING ATEMConnectionManager: Connection has timed out - reconnecting
+2026-12-12 18:07:56,984 INFO ATEMsocket: Connecting to 192.168.10.240:9910
+2026-12-12 18:07:56,984 INFO ATEMConnectionManager: Sending HELLO packet
+2026-12-12 18:08:01,985 WARNING ATEMConnectionManager: Connection has timed out - reconnecting
+2026-12-12 18:08:01,986 INFO ATEMsocket: Connecting to 192.168.10.240:9910
+2026-12-12 18:08:01,986 INFO ATEMConnectionManager: Sending HELLO packet
+2026-12-12 18:08:06,986 WARNING ATEMConnectionManager: Connection has timed out - reconnecting
+2026-12-12 18:08:06,987 INFO ATEMsocket: Connecting to 192.168.10.240:9910
+2026-12-12 18:08:06,987 INFO ATEMConnectionManager: Sending HELLO packet
+2026-12-12 18:08:11,988 WARNING ATEMConnectionManager: Connection has timed out - reconnecting
+2026-12-12 18:08:11,989 INFO ATEMsocket: Connecting to 192.168.10.240:9910
+2026-12-12 18:08:11,990 INFO ATEMConnectionManager: Sending HELLO packet
+2026-12-12 18:08:16,991 WARNING ATEMConnectionManager: Connection has timed out - reconnecting
+2026-12-12 18:08:16,991 INFO ATEMsocket: Connecting to 192.168.10.240:9910
+2026-12-12 18:08:16,992 INFO ATEMConnectionManager: Sending HELLO packet
+2026-12-12 18:08:21,992 WARNING ATEMConnectionManager: Connection has timed out - reconnecting
+2026-12-12 18:08:21,992 INFO ATEMsocket: Connecting to 192.168.10.240:9910
+2026-12-12 18:08:21,993 INFO ATEMConnectionManager: Sending HELLO packet
+2026-12-12 18:08:26,994 WARNING ATEMConnectionManager: Connection has timed out - reconnecting
+2026-12-12 18:08:26,995 INFO ATEMsocket: Connecting to 192.168.10.240:9910
+2026-12-12 18:08:26,996 INFO ATEMConnectionManager: Sending HELLO packet
+2026-12-12 18:08:31,995 WARNING ATEMConnectionManager: Connection has timed out - reconnecting
+2026-12-12 18:08:31,996 INFO ATEMsocket: Connecting to 192.168.10.240:9910
+2026-12-12 18:08:31,996 INFO ATEMConnectionManager: Sending HELLO packet
+2026-12-12 18:08:36,996 WARNING ATEMConnectionManager: Connection has timed out - reconnecting
+2026-12-12 18:08:36,997 INFO ATEMsocket: Connecting to 192.168.10.240:9910
+2026-12-12 18:08:36,998 INFO ATEMConnectionManager: Sending HELLO packet
+2026-12-12 18:08:41,997 WARNING ATEMConnectionManager: Connection has timed out - reconnecting
+2026-12-12 18:08:41,998 INFO ATEMsocket: Connecting to 192.168.10.240:9910
+2026-12-12 18:08:41,998 INFO ATEMConnectionManager: Sending HELLO packet
+2026-12-12 18:08:46,999 WARNING ATEMConnectionManager: Connection has timed out - reconnecting
+2026-12-12 18:08:47,000 INFO ATEMsocket: Connecting to 192.168.10.240:9910
+2026-12-12 18:08:47,000 INFO ATEMConnectionManager: Sending HELLO packet
+2026-12-12 18:08:52,001 WARNING ATEMConnectionManager: Connection has timed out - reconnecting
+2026-12-12 18:08:52,002 INFO ATEMsocket: Connecting to 192.168.10.240:9910
+2026-12-12 18:08:52,002 INFO ATEMConnectionManager: Sending HELLO packet
+2026-12-12 18:08:57,003 WARNING ATEMConnectionManager: Connection has timed out - reconnecting
+2026-12-12 18:08:57,004 INFO ATEMsocket: Connecting to 192.168.10.240:9910
+2026-12-12 18:08:57,004 INFO ATEMConnectionManager: Sending HELLO packet
+2026-12-12 18:09:02,005 WARNING ATEMConnectionManager: Connection has timed out - reconnecting
+2026-12-12 18:09:02,006 INFO ATEMsocket: Connecting to 192.168.10.240:9910
+2026-12-12 18:09:02,007 INFO ATEMConnectionManager: Sending HELLO packet
+2026-12-12 18:09:07,008 WARNING ATEMConnectionManager: Connection has timed out - reconnecting
+2026-12-12 18:09:07,008 INFO ATEMsocket: Connecting to 192.168.10.240:9910
+2026-12-12 18:09:07,009 INFO ATEMConnectionManager: Sending HELLO packet
+2026-12-12 18:09:12,009 WARNING ATEMConnectionManager: Connection has timed out - reconnecting
+2026-12-12 18:09:12,010 INFO ATEMsocket: Connecting to 192.168.10.240:9910
+2026-12-12 18:09:12,010 INFO ATEMConnectionManager: Sending HELLO packet
+2026-12-12 18:09:17,011 WARNING ATEMConnectionManager: Connection has timed out - reconnecting
+2026-12-12 18:09:17,012 INFO ATEMsocket: Connecting to 192.168.10.240:9910
+2026-12-12 18:09:17,012 INFO ATEMConnectionManager: Sending HELLO packet
+2026-12-12 18:09:22,013 WARNING ATEMConnectionManager: Connection has timed out - reconnecting
+2026-12-12 18:09:22,014 INFO ATEMsocket: Connecting to 192.168.10.240:9910
+2026-12-12 18:09:22,014 INFO ATEMConnectionManager: Sending HELLO packet
+2026-12-12 18:09:27,015 WARNING ATEMConnectionManager: Connection has timed out - reconnecting
+2026-12-12 18:09:27,015 INFO ATEMsocket: Connecting to 192.168.10.240:9910
+2026-12-12 18:09:27,015 INFO ATEMConnectionManager: Sending HELLO packet
+2026-12-12 18:09:32,016 WARNING ATEMConnectionManager: Connection has timed out - reconnecting
+2026-12-12 18:09:32,017 INFO ATEMsocket: Connecting to 192.168.10.240:9910
+2026-12-12 18:09:32,017 INFO ATEMConnectionManager: Sending HELLO packet
+2026-12-12 18:09:37,018 WARNING ATEMConnectionManager: Connection has timed out - reconnecting
+2026-12-12 18:09:37,020 INFO ATEMsocket: Connecting to 192.168.10.240:9910
+2026-12-12 18:09:37,020 INFO ATEMConnectionManager: Sending HELLO packet
+2026-12-12 18:09:42,020 WARNING ATEMConnectionManager: Connection has timed out - reconnecting
+2026-12-12 18:09:42,020 INFO ATEMsocket: Connecting to 192.168.10.240:9910
+2026-12-12 18:09:42,021 INFO ATEMConnectionManager: Sending HELLO packet
+2026-12-12 18:09:47,021 WARNING ATEMConnectionManager: Connection has timed out - reconnecting
+2026-12-12 18:09:47,022 INFO ATEMsocket: Connecting to 192.168.10.240:9910
+2026-12-12 18:09:47,022 INFO ATEMConnectionManager: Sending HELLO packet
+2026-12-12 18:09:52,022 WARNING ATEMConnectionManager: Connection has timed out - reconnecting
+2026-12-12 18:09:52,023 INFO ATEMsocket: Connecting to 192.168.10.240:9910
+2026-12-12 18:09:52,023 INFO ATEMConnectionManager: Sending HELLO packet
+2026-12-12 18:09:57,024 WARNING ATEMConnectionManager: Connection has timed out - reconnecting
+2026-12-12 18:09:57,025 INFO ATEMsocket: Connecting to 192.168.10.240:9910
+2026-12-12 18:09:57,026 INFO ATEMConnectionManager: Sending HELLO packet
+2026-12-12 18:10:02,025 WARNING ATEMConnectionManager: Connection has timed out - reconnecting
+2026-12-12 18:10:02,026 INFO ATEMsocket: Connecting to 192.168.10.240:9910
+2026-12-12 18:10:02,027 INFO ATEMConnectionManager: Sending HELLO packet
+2026-12-12 18:10:07,027 WARNING ATEMConnectionManager: Connection has timed out - reconnecting
+2026-12-12 18:10:07,028 INFO ATEMsocket: Connecting to 192.168.10.240:9910
+2026-12-12 18:10:07,028 INFO ATEMConnectionManager: Sending HELLO packet
+2026-12-12 18:10:12,028 WARNING ATEMConnectionManager: Connection has timed out - reconnecting
+2026-12-12 18:10:12,029 INFO ATEMsocket: Connecting to 192.168.10.240:9910
+2026-12-12 18:10:12,029 INFO ATEMConnectionManager: Sending HELLO packet
+2026-12-12 18:10:13,991 WARNING atem_monitor: Shutdown signal received: 2 (SIGINT)
+2026-12-12 18:10:14,135 WARNING atem_monitor: Application shutdown started; stop_event=False monitor_alive=True
+2026-12-12 18:10:14,142 INFO atem_monitor: ATEM Tally stopped; monitor_alive=false stop_event=True
