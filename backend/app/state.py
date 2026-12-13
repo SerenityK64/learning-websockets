@@ -31,27 +31,145 @@ class MonitorStateStore:
             return self._data.model_copy(deep=True)
 
 
+@dataclass(frozen=True)
+class Pairing:
+    source: int
+    token: str
+    operator_name: str
+    created_at: float
+
+
+@dataclass(frozen=True)
+class OperatorSession:
+    connection_id: str
+    token: str
+    source: int
+    connected: bool
+    connected_at: float
+    last_heartbeat: float
+    remote_address: str | None
+    disconnected_at: float | None = None
+
+
 class PairingStore:
     def __init__(self) -> None:
         self._lock = threading.RLock()
-        self._pairings: dict[int, tuple[str, str]] = {}
+        self._pairings: dict[int, Pairing] = {}
+        self._sessions: dict[str, OperatorSession] = {}
 
-    def create(self, source: int, operator_name: str) -> str:
-        token = secrets.token_urlsafe(18)
+    def create(
+        self,
+        source: int,
+        operator_name: str,
+        *,
+        created_at: float | None = None,
+    ) -> Pairing:
+        pairing = Pairing(
+            source=source,
+            token=secrets.token_urlsafe(18),
+            operator_name=operator_name,
+            created_at=time.time() if created_at is None else created_at,
+        )
         with self._lock:
-            self._pairings[source] = (token, operator_name)
-        return token
+            self._pairings[source] = pairing
+            self._sessions = {
+                connection_id: session
+                for connection_id, session in self._sessions.items()
+                if session.source != source
+            }
+        return pairing
 
-    def get(self, source: int) -> tuple[str, str] | None:
+    def get(self, source: int) -> Pairing | None:
         with self._lock:
             return self._pairings.get(source)
 
-    def find(self, token: str) -> tuple[int, str] | None:
+    def find(self, token: str) -> Pairing | None:
         with self._lock:
-            for source, pairing in self._pairings.items():
-                if pairing[0] == token:
-                    return source, pairing[1]
+            for pairing in self._pairings.values():
+                if secrets.compare_digest(pairing.token, token):
+                    return pairing
         return None
+
+    def pairings(self) -> tuple[Pairing, ...]:
+        with self._lock:
+            return tuple(self._pairings.values())
+
+    def connect(
+        self,
+        token: str,
+        connection_id: str,
+        remote_address: str | None,
+        *,
+        now: float | None = None,
+        connected_at: float | None = None,
+    ) -> OperatorSession | None:
+        with self._lock:
+            pairing = self.find(token)
+            if pairing is None:
+                return None
+            session = OperatorSession(
+                connection_id=connection_id,
+                token=token,
+                source=pairing.source,
+                connected=True,
+                connected_at=(
+                    time.time() if connected_at is None else connected_at
+                ),
+                last_heartbeat=time.monotonic() if now is None else now,
+                remote_address=remote_address,
+            )
+            self._sessions[connection_id] = session
+            return session
+
+    def heartbeat(
+        self,
+        connection_id: str,
+        *,
+        now: float | None = None,
+    ) -> bool:
+        with self._lock:
+            session = self._sessions.get(connection_id)
+            if session is None or not session.connected:
+                return False
+            if self.find(session.token) is None:
+                return False
+            self._sessions[connection_id] = replace(
+                session,
+                last_heartbeat=time.monotonic() if now is None else now,
+            )
+            return True
+
+    def disconnect(
+        self,
+        connection_id: str,
+        *,
+        disconnected_at: float | None = None,
+    ) -> bool:
+        with self._lock:
+            session = self._sessions.get(connection_id)
+            if session is None or not session.connected:
+                return False
+            self._sessions[connection_id] = replace(
+                session,
+                connected=False,
+                disconnected_at=(
+                    time.time() if disconnected_at is None else disconnected_at
+                ),
+            )
+            return True
+
+    def session(self, connection_id: str) -> OperatorSession | None:
+        with self._lock:
+            session = self._sessions.get(connection_id)
+            return replace(session) if session is not None else None
+
+    def sessions(self, source: int) -> tuple[OperatorSession, ...]:
+        with self._lock:
+            return tuple(
+                replace(session)
+                for session in self._sessions.values()
+                if session.source == source
+            )
 
 
 @dataclass(frozen=True)

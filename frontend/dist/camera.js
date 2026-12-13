@@ -8,6 +8,14 @@ const connection = byId("connection");
 const message = byId("message");
 const token = window.location.pathname.split("/").filter(Boolean).at(-1);
 let pairingReplaced = false;
+let heartbeatTimer;
+let heartbeatSequence = 0;
+function stopHeartbeat() {
+    if (heartbeatTimer !== undefined) {
+        window.clearInterval(heartbeatTimer);
+        heartbeatTimer = undefined;
+    }
+}
 function connect() {
     if (!token) {
         panel.dataset.state = "disconnected";
@@ -15,13 +23,25 @@ function connect() {
         message.textContent = "Open this view by scanning a producer-generated QR code.";
         return;
     }
-    connectSocket(`/ws/camera/${encodeURIComponent(token)}`, {
+    const socket = connectSocket(`/ws/camera/${encodeURIComponent(token)}`, {
         parse: parseCameraMessage,
         onOpen: () => {
             connection.textContent = "Connected";
             connection.dataset.state = "online";
+            const sendHeartbeat = () => {
+                if (socket.readyState === WebSocket.OPEN) {
+                    socket.send(JSON.stringify({
+                        type: "heartbeat",
+                        sequence: ++heartbeatSequence,
+                    }));
+                }
+            };
+            sendHeartbeat();
+            heartbeatTimer = window.setInterval(sendHeartbeat, 5000);
         },
         onMessage: (data) => {
+            if (data.event === "heartbeat_ack")
+                return;
             pairingReplaced = data.event === "pairing_replaced";
             if (pairingReplaced) {
                 panel.dataset.state = "disconnected";
@@ -46,6 +66,7 @@ function connect() {
             message.textContent = data.message ?? "Connected to the producer application.";
         },
         onClose: (event) => {
+            stopHeartbeat();
             if (pairingReplaced)
                 return;
             panel.dataset.state = "connecting";

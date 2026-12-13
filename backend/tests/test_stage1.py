@@ -7,6 +7,7 @@ from unittest.mock import patch
 
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from starlette.websockets import WebSocketDisconnect
 
 from app.atem.client import ATEMClient
 from app.atem.mapping import camera_status
@@ -212,6 +213,19 @@ class APICompatibilityTests(unittest.TestCase):
     def tearDown(self) -> None:
         self.client.close()
 
+    def create_pairing(
+        self,
+        *,
+        source: int = 5,
+        operator_name: str = "Operator",
+    ) -> dict[str, object]:
+        response = self.client.post(
+            "/api/pairings",
+            json={"source": source, "operator_name": operator_name},
+        )
+        self.assertEqual(response.status_code, 200)
+        return response.json()
+
     def test_http_and_websocket_contracts_remain_compatible(self) -> None:
         status = self.client.get("/api/status")
         self.assertEqual(status.status_code, 200)
@@ -253,6 +267,96 @@ class APICompatibilityTests(unittest.TestCase):
             "status": "program",
             "message": "Connected",
         })
+
+    def test_existing_pairing_qr_reuses_current_token(self) -> None:
+        created = self.create_pairing()
+
+        existing = self.client.get("/api/pairings/5")
+
+        self.assertEqual(existing.status_code, 200)
+        self.assertEqual(existing.json()["pair_url"], created["pair_url"])
+
+    def test_pairing_status_tracks_multiple_viewer_sessions(self) -> None:
+        pairing = self.create_pairing()
+        token = str(pairing["pair_url"]).rsplit("/", 1)[-1]
+
+        with (
+            self.client.websocket_connect(f"/ws/camera/{token}") as first,
+            self.client.websocket_connect(f"/ws/camera/{token}") as second,
+        ):
+            first.receive_json()
+            second.receive_json()
+            first.send_json({"type": "heartbeat", "sequence": 1})
+            second.send_json({"type": "heartbeat", "sequence": 1})
+            self.assertEqual(first.receive_json()["event"], "heartbeat_ack")
+            self.assertEqual(second.receive_json()["event"], "heartbeat_ack")
+
+            status = self.client.get("/api/pairings")
+
+            self.assertEqual(status.status_code, 200)
+            pairings = status.json()
+            self.assertEqual(len(pairings), 1)
+            self.assertEqual(pairings[0]["source"], 5)
+            self.assertEqual(pairings[0]["operator_name"], "Operator")
+            self.assertEqual(len(pairings[0]["sessions"]), 2)
+            self.assertTrue(all(
+                session["connected"]
+                for session in pairings[0]["sessions"]
+            ))
+            self.assertEqual(
+                len({
+                    session["connection_id"]
+                    for session in pairings[0]["sessions"]
+                }),
+                2,
+            )
+            self.assertNotIn(token, status.text)
+
+        status = self.client.get("/api/pairings").json()
+        self.assertTrue(all(
+            not session["connected"]
+            for session in status[0]["sessions"]
+        ))
+
+    def test_new_operator_replaces_token_and_viewer_sessions(self) -> None:
+        pairing = self.create_pairing(operator_name="First operator")
+        token = str(pairing["pair_url"]).rsplit("/", 1)[-1]
+
+        with self.client.websocket_connect(
+            f"/ws/camera/{token}",
+        ) as websocket:
+            websocket.receive_json()
+            replacement = self.create_pairing(operator_name="New operator")
+            while True:
+                replaced_message = websocket.receive_json()
+                if replaced_message.get("event") == "pairing_replaced":
+                    break
+
+        self.assertEqual(replaced_message, {"event": "pairing_replaced"})
+        self.assertNotEqual(replacement["pair_url"], pairing["pair_url"])
+        status = self.client.get("/api/pairings").json()
+        self.assertEqual(status[0]["operator_name"], "New operator")
+        self.assertEqual(status[0]["sessions"], [])
+
+    def test_operator_session_times_out_without_browser_heartbeat(self) -> None:
+        pairing = self.create_pairing()
+        token = str(pairing["pair_url"]).rsplit("/", 1)[-1]
+
+        with patch(
+            "app.routes.OPERATOR_HEARTBEAT_TIMEOUT_SECONDS",
+            0.03,
+        ):
+            with self.client.websocket_connect(
+                f"/ws/camera/{token}",
+            ) as websocket:
+                websocket.receive_json()
+                with self.assertRaises(WebSocketDisconnect) as raised:
+                    while True:
+                        websocket.receive_json()
+
+        self.assertEqual(raised.exception.code, 4001)
+        status = self.client.get("/api/pairings").json()
+        self.assertFalse(status[0]["sessions"][0]["connected"])
 
 
 if __name__ == "__main__":

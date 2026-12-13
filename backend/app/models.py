@@ -48,6 +48,31 @@ class DeviceMonitorResponse(BaseModel):
     devices: list[DeviceStatusResponse]
 
 
+class OperatorHeartbeat(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    type: Literal["heartbeat"]
+    sequence: int = Field(ge=1)
+
+
+class OperatorSessionResponse(BaseModel):
+    connection_id: str
+    remote_address: str | None = None
+    connected_at: float
+    heartbeat_age_seconds: float = Field(ge=0)
+    connected: bool
+    disconnected_at: float | None = None
+
+
+class PairingStatusResponse(BaseModel):
+    source: int = Field(ge=1)
+    camera_label: str
+    operator_name: str
+    token_hint: str
+    created_at: float
+    sessions: list[OperatorSessionResponse]
+
+
 TallyState = Literal["disconnected", "both", "program", "preview", "off"]
 
 

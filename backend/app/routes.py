@@ -23,6 +23,9 @@ from .models import (
     DeviceTallyMessage,
     MonitorState,
     NetworkStatus,
+    OperatorHeartbeat,
+    OperatorSessionResponse,
+    PairingStatusResponse,
 )
 from .services.network import network_status
 from .state import DeviceRegistry, MonitorStateStore, PairingStore
@@ -31,6 +34,31 @@ from .state import DeviceRegistry, MonitorStateStore, PairingStore
 class PairingRequest(BaseModel):
     source: int = Field(ge=1)
     operator_name: str = Field(min_length=1, max_length=60)
+
+
+OPERATOR_HEARTBEAT_TIMEOUT_SECONDS = 15.0
+
+
+def _pairing_qr_payload(
+    request: Request,
+    settings: Settings,
+    source: int,
+    camera_label: str,
+    operator_name: str,
+    token: str,
+) -> dict[str, Any]:
+    base_url = settings.public_base_url or str(request.base_url).rstrip("/")
+    pair_url = base_url + f"/pair/{token}"
+    qr = qrcode.make(pair_url, image_factory=SvgPathImage)
+    output = BytesIO()
+    qr.save(output)
+    return {
+        "source": source,
+        "camera_label": camera_label,
+        "operator_name": operator_name,
+        "pair_url": pair_url,
+        "qr_svg": output.getvalue().decode("utf-8"),
+    }
 
 
 def _bearer_token(websocket: WebSocket) -> str | None:
@@ -134,19 +162,62 @@ def register_routes(
         if not operator_name:
             raise HTTPException(status_code=400, detail="Operator name is required.")
 
-        token = pairings.create(pairing.source, operator_name)
-        base_url = settings.public_base_url or str(request.base_url).rstrip("/")
-        pair_url = base_url + f"/pair/{token}"
-        qr = qrcode.make(pair_url, image_factory=SvgPathImage)
-        output = BytesIO()
-        qr.save(output)
-        return {
-            "source": pairing.source,
-            "camera_label": camera_config.label,
-            "operator_name": operator_name,
-            "pair_url": pair_url,
-            "qr_svg": output.getvalue().decode("utf-8"),
-        }
+        created = pairings.create(pairing.source, operator_name)
+        return _pairing_qr_payload(
+            request,
+            settings,
+            pairing.source,
+            camera_config.label,
+            operator_name,
+            created.token,
+        )
+
+    @app.get("/api/pairings", response_model=list[PairingStatusResponse])
+    async def get_pairings():
+        now = time.monotonic()
+        return [
+            PairingStatusResponse(
+                source=pairing.source,
+                camera_label=(
+                    camera.label
+                    if (camera := settings.camera(pairing.source))
+                    else f"Source {pairing.source}"
+                ),
+                operator_name=pairing.operator_name,
+                token_hint=f"…{pairing.token[-6:]}",
+                created_at=pairing.created_at,
+                sessions=[
+                    OperatorSessionResponse(
+                        connection_id=session.connection_id,
+                        remote_address=session.remote_address,
+                        connected_at=session.connected_at,
+                        heartbeat_age_seconds=max(
+                            0.0,
+                            now - session.last_heartbeat,
+                        ),
+                        connected=session.connected,
+                        disconnected_at=session.disconnected_at,
+                    )
+                    for session in pairings.sessions(pairing.source)
+                ],
+            )
+            for pairing in pairings.pairings()
+        ]
+
+    @app.get("/api/pairings/{source}")
+    async def get_pairing(request: Request, source: int):
+        pairing = pairings.get(source)
+        camera_config = settings.camera(source)
+        if pairing is None or camera_config is None:
+            raise HTTPException(status_code=404, detail="No active pairing.")
+        return _pairing_qr_payload(
+            request,
+            settings,
+            source,
+            camera_config.label,
+            pairing.operator_name,
+            pairing.token,
+        )
 
     @app.get("/api/cameras")
     async def get_cameras():
@@ -203,24 +274,87 @@ def register_routes(
             await websocket.close(code=1008, reason="Pairing is no longer active")
             return
 
-        source, operator_name = pairing
+        source = pairing.source
+        operator_name = pairing.operator_name
         camera_config = settings.camera(source)
         if camera_config is None:
             await websocket.close(code=1008, reason="Camera source is no longer configured")
             return
+        connection_id = secrets.token_urlsafe(12)
+        remote_address = (
+            f"{websocket.client.host}:{websocket.client.port}"
+            if websocket.client is not None
+            else None
+        )
         await websocket.accept()
+        if pairings.connect(token, connection_id, remote_address) is None:
+            await websocket.close(code=1008, reason="Pairing is no longer active")
+            return
         logger.info(
-            "Camera WebSocket connected: source=%s client=%s",
+            "Camera WebSocket connected: source=%s connection_id=%s client=%s",
             source,
+            connection_id,
             websocket.client,
         )
+        receive_task: asyncio.Task[Any] | None = None
         try:
+            last_heartbeat_sequence = 0
+            receive_task = asyncio.create_task(websocket.receive_json())
             while True:
                 current = pairings.find(token)
-                if current is None or current[0] != source:
+                if current is None or current.source != source:
                     await websocket.send_json({"event": "pairing_replaced"})
                     await websocket.close(code=1008, reason="Pairing was replaced")
                     return
+
+                session = pairings.session(connection_id)
+                if session is None:
+                    await websocket.close(code=1011, reason="Session tracking failed")
+                    return
+                heartbeat_remaining = (
+                    OPERATOR_HEARTBEAT_TIMEOUT_SECONDS
+                    - (time.monotonic() - session.last_heartbeat)
+                )
+                if heartbeat_remaining <= 0:
+                    await websocket.close(
+                        code=4001,
+                        reason="Browser heartbeat timeout",
+                    )
+                    return
+
+                done, _ = await asyncio.wait(
+                    {receive_task},
+                    timeout=min(0.25, heartbeat_remaining),
+                )
+                if receive_task in done:
+                    try:
+                        heartbeat = OperatorHeartbeat.model_validate(
+                            receive_task.result()
+                        )
+                    except ValidationError:
+                        await websocket.close(
+                            code=1002,
+                            reason="Invalid heartbeat message",
+                        )
+                        return
+                    if heartbeat.sequence <= last_heartbeat_sequence:
+                        await websocket.close(
+                            code=1002,
+                            reason="Invalid heartbeat sequence",
+                        )
+                        return
+                    if not pairings.heartbeat(connection_id):
+                        await websocket.close(
+                            code=1008,
+                            reason="Pairing was replaced",
+                        )
+                        return
+                    last_heartbeat_sequence = heartbeat.sequence
+                    await websocket.send_json({
+                        "event": "heartbeat_ack",
+                        "sequence": heartbeat.sequence,
+                    })
+                    receive_task = asyncio.create_task(websocket.receive_json())
 
                 snapshot = state.snapshot()
                 camera = next(
@@ -238,7 +372,6 @@ def register_routes(
                     ),
                     "message": snapshot.message,
                 })
-                await asyncio.sleep(0.25)
         except WebSocketDisconnect:
             logger.info(
                 "Camera WebSocket disconnected: source=%s client=%s",
@@ -251,6 +384,11 @@ def register_routes(
                 source,
                 websocket.client,
             )
+        finally:
+            if receive_task is not None and not receive_task.done():
+                receive_task.cancel()
+                await asyncio.gather(receive_task, return_exceptions=True)
+            pairings.disconnect(connection_id)
 
     @app.websocket("/ws/device/{device_id}")
     async def websocket_device(websocket: WebSocket, device_id: str):

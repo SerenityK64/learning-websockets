@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0e1114">
   <title>Producer · ATEM Tally</title>
-  <link rel="stylesheet" href="/static/styles.css?v=2">
+  <link rel="stylesheet" href="/static/styles.css?v=5">
 </head>
 <body>
   <main class="shell">
@@ -13,31 +13,40 @@
       <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"></span>ATEM Tally</a>
       <span id="connection" class="status-pill">Connecting</span>
     </header>
-    <div class="producer-layout">
-      <section>
-        <div class="program-panel">
-          <span class="eyebrow">Current program output</span>
-          <div id="program" class="program-name">Waiting for ATEM</div>
-          <div class="program-meta"><span>Preview · <strong id="preview">—</strong></span><span>M/E 1</span></div>
-        </div>
-        <div id="cameras" class="camera-grid" aria-live="polite"></div>
-        <p id="message" class="message">Connecting to the backend…</p>
-      </section>
-      <aside class="pairing-panel">
-        <span class="eyebrow">Operator pairing</span>
-        <h2>Issue a camera tally</h2>
-        <p class="helper">Choose the camera and operator, then show the QR code to the operator.</p>
-        <div class="field"><label for="camera">Camera</label><select id="camera"></select></div>
-        <div class="field"><label for="operator">Operator name</label><input id="operator" maxlength="60" placeholder="e.g. Firefly" autocomplete="off"></div>
-        <button id="pair" class="primary" type="button">Generate QR code</button>
-        <div id="qr-result" class="qr-result" hidden>
-          <span class="eyebrow">Scan to open tally</span>
-          <div id="qr"></div>
-          <a id="pair-url" class="pair-url" target="_blank" rel="noreferrer"></a>
-        </div>
-      </aside>
-    </div>
+
+    <section class="producer-overview">
+      <div class="program-panel">
+        <span class="eyebrow">Current program output</span>
+        <div id="program" class="program-name">Waiting for ATEM</div>
+        <div class="program-meta"><span>Preview · <strong id="preview">—</strong></span><span>M/E 1</span></div>
+      </div>
+      <p id="message" class="message">Connecting to the backend…</p>
+    </section>
+
+    <section class="producer-section">
+      <div class="section-heading">
+        <div><span class="eyebrow">Camera setup</span><h2>Select a source</h2></div>
+        <p>Expand a camera to create or replace its primary operator pairing.</p>
+      </div>
+      <div id="cameras" class="camera-grid camera-setup-grid" aria-live="polite"></div>
+    </section>
+
+    <section class="producer-section">
+      <div class="section-heading">
+        <div><span class="eyebrow">Connected phones</span><h2>Operator pairings</h2></div>
+        <p>Reuse a QR for viewers or replace it when assigning a new operator.</p>
+      </div>
+      <div id="pairing-list" class="pairing-list"></div>
+      <p id="pairing-message" class="message">Loading operator pairings…</p>
+    </section>
+
+    <section id="qr-result" class="qr-result qr-panel" hidden>
+      <span class="eyebrow">Scan to open tally</span>
+      <h2 id="qr-title">Operator pairing</h2>
+      <div id="qr"></div>
+      <a id="pair-url" class="pair-url" target="_blank" rel="noreferrer"></a>
+    </section>
   </main>
-  <script type="module" src="/static/dist/producer.js?v=2"></script>
+  <script type="module" src="/static/dist/producer.js?v=5"></script>
 </body>
 </html>

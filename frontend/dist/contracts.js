@@ -30,6 +30,9 @@ export function parseCameraMessage(value) {
     if (value.event === "pairing_replaced") {
         return { event: "pairing_replaced" };
     }
+    if (value.event === "heartbeat_ack" && typeof value.sequence === "number") {
+        return { event: "heartbeat_ack", sequence: value.sequence };
+    }
     const status = value.status;
     if (status !== "program" && status !== "preview" && status !== "standby") {
         throw new Error("Invalid camera status");
@@ -41,6 +44,65 @@ export function parseCameraMessage(value) {
         status,
         message: typeof value.message === "string" ? value.message : undefined,
     };
+}
+export function parsePairingResponse(value) {
+    if (!isRecord(value)
+        || typeof value.source !== "number"
+        || typeof value.camera_label !== "string"
+        || typeof value.operator_name !== "string"
+        || typeof value.pair_url !== "string"
+        || typeof value.qr_svg !== "string") {
+        throw new Error("Invalid pairing response");
+    }
+    return {
+        source: value.source,
+        camera_label: value.camera_label,
+        operator_name: value.operator_name,
+        pair_url: value.pair_url,
+        qr_svg: value.qr_svg,
+    };
+}
+export function parsePairingStatuses(value) {
+    if (!Array.isArray(value)) {
+        throw new Error("Invalid pairing status list");
+    }
+    return value.map((pairing) => {
+        if (!isRecord(pairing)
+            || typeof pairing.source !== "number"
+            || typeof pairing.camera_label !== "string"
+            || typeof pairing.operator_name !== "string"
+            || typeof pairing.token_hint !== "string"
+            || typeof pairing.created_at !== "number"
+            || !Array.isArray(pairing.sessions)) {
+            throw new Error("Invalid pairing status");
+        }
+        return {
+            source: pairing.source,
+            camera_label: pairing.camera_label,
+            operator_name: pairing.operator_name,
+            token_hint: pairing.token_hint,
+            created_at: pairing.created_at,
+            sessions: pairing.sessions.map((session) => {
+                if (!isRecord(session)
+                    || typeof session.connection_id !== "string"
+                    || typeof session.connected_at !== "number"
+                    || typeof session.heartbeat_age_seconds !== "number"
+                    || typeof session.connected !== "boolean") {
+                    throw new Error("Invalid operator session");
+                }
+                return {
+                    connection_id: session.connection_id,
+                    remote_address: nullableString(session.remote_address),
+                    connected_at: session.connected_at,
+                    heartbeat_age_seconds: session.heartbeat_age_seconds,
+                    connected: session.connected,
+                    disconnected_at: typeof session.disconnected_at === "number"
+                        ? session.disconnected_at
+                        : null,
+                };
+            }),
+        };
+    });
 }
 export function parseNetworkStatus(value) {
     if (!isRecord(value) || typeof value.app_url !== "string") {
