@@ -1,0 +1,20 @@
+(.venv) Media@Stanly-Mac-Pro-540 learning-websockets % ifconfig en0 | grep "inet "
+        inet 192.168.10.241 netmask 0xffffff00 broadcast 192.168.10.255
+(.venv) Media@Stanly-Mac-Pro-540 learning-websockets % ifconfig en1 | grep "inet "
+        inet 172.16.100.62 netmask 0xffffff00 broadcast 172.16.100.255
+(.venv) Media@Stanly-Mac-Pro-540 learning-websockets % route -n get 172.16.100.63
+   route to: 172.16.100.63
+destination: 172.16.100.0
+       mask: 255.255.255.0
+  interface: en1
+      flags: <UP,DONE,CLONING,STATIC>
+ recvpipe  sendpipe  ssthresh  rtt,msec    rttvar  hopcount      mtu     expire
+       0         0         0         0         0         0      1500      -408 
+(.venv) Media@Stanly-Mac-Pro-540 learning-websockets % route -n get 172.16.100.62
+   route to: 172.16.100.62
+destination: 172.16.100.62
+       mask: 255.255.255.255
+  interface: en1
+      flags: <UP,DONE,CLONING,STATIC>
+ recvpipe  sendpipe  ssthresh  rtt,msec    rttvar  hopcount      mtu     expire
+       0         0         0         0         0         0      1500      -419 
