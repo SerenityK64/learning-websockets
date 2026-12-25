@@ -47,7 +47,10 @@ def _pairing_qr_payload(
     operator_name: str,
     token: str,
 ) -> dict[str, Any]:
-    base_url = settings.public_base_url or str(request.base_url).rstrip("/")
+    base_url = settings.public_base_url or network_status(
+        "",
+        str(request.base_url),
+    ).app_url
     pair_url = base_url + f"/pair/{token}"
     qr = qrcode.make(pair_url, image_factory=SvgPathImage)
     output = BytesIO()

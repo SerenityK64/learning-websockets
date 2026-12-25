@@ -14,6 +14,7 @@ from app.atem.mapping import camera_status
 from app.config import CameraConfig, Settings, load_settings
 from app.routes import register_routes
 from app.services.monitor import start_monitor
+from app.services.network import network_status
 from app.state import DeviceRegistry, MonitorStateStore, PairingStore
 
 
@@ -159,6 +160,41 @@ class CameraMappingTests(unittest.TestCase):
         self.assertEqual([camera.source for camera in statuses], [1, 5])
         self.assertTrue(statuses[0].preview)
         self.assertTrue(statuses[1].on_air)
+
+
+class NetworkStatusTests(unittest.TestCase):
+    @patch(
+        "app.services.network._macos_wifi",
+        return_value=("Production Wi-Fi", 80, "en1", "172.16.100.62"),
+    )
+    @patch("app.services.network.platform.system", return_value="Darwin")
+    def test_empty_public_url_uses_active_wifi_address(
+        self,
+        _system,
+        _wifi,
+    ) -> None:
+        status = network_status("", "http://127.0.0.1:8001/")
+
+        self.assertEqual(status.app_url, "http://172.16.100.62:8001")
+        self.assertEqual(status.app_ip, "172.16.100.62")
+
+    @patch(
+        "app.services.network._macos_wifi",
+        return_value=("Production Wi-Fi", 80, "en1", "172.16.100.62"),
+    )
+    @patch("app.services.network.platform.system", return_value="Darwin")
+    def test_explicit_public_url_remains_an_override(
+        self,
+        _system,
+        _wifi,
+    ) -> None:
+        status = network_status(
+            "https://tally.example.test",
+            "http://127.0.0.1:8001/",
+        )
+
+        self.assertEqual(status.app_url, "https://tally.example.test")
+        self.assertEqual(status.app_ip, "tally.example.test")
 
 
 class MonitorLifecycleTests(unittest.TestCase):

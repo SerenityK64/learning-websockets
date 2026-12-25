@@ -12,7 +12,7 @@ const char* WIFI_SSID = "BAGC_WLAN_2_5";
 const char* WIFI_PASSWORD = "B3thel@12LW";
 
 // FastAPI backend running on your Mac
-const char* SERVER_HOST = "172.16.100.90";
+const char* SERVER_HOST = "172.16.100.62";
 const uint16_t SERVER_PORT = 8001;
 
 // Device identity (must match backend .env)

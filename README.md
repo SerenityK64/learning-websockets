@@ -112,11 +112,13 @@ Run the Windows server:
 python -m uvicorn main:app --host 0.0.0.0 --port 8001
 ```
 
-Edit `backend/.env` and set the ATEM's actual IP address. Set `PUBLIC_BASE_URL` to the Wi-Fi address that camera operators' phones can reach, including port `8001`:
+Edit `backend/.env` and set the ATEM's actual IP address. Leave
+`PUBLIC_BASE_URL` empty to detect the producer computer's active Wi-Fi address
+automatically. Set it explicitly only when an override is required:
 
 ```env
 ATEM_IP=192.168.10.240
-PUBLIC_BASE_URL=http://COMPUTER-WIFI-IP:8001
+PUBLIC_BASE_URL=
 ```
 
 Keep the camera labels in input order. The starter configuration assumes Camera 1–5 correspond to ATEM input source IDs 1–5; verify this against your switcher's input mapping before relying on the labels.
