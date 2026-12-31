@@ -1,0 +1,44 @@
+ATEM TALLY ESP-12E / WS2812B POWER SYSTEM INVENTORY
+===================================================
+
+1 x NodeMCU ESP-12E / ESP8266 development board
+
+1 x WS2812B strip containing 3 addressable RGB LEDs
+    - Three input wires: 5V, DIN, and GND
+    - The three LEDs are internally daisy-chained
+
+2 x matched rechargeable 3.7 V, 2200mAh, 8.14WH Li-ion cells
+    - Connected in series as a fixed 2S pack
+    - 7.4 V nominal and 8.4 V fully charged
+
+1 x PYF-2S-2D 2S Li-ion BMS / protection board
+    - Pins: B+, B-, BM, P+, and P-
+    - Cell-balancing capability is not verified; no reliable datasheet found
+
+1 x DDTCCRUB 2S USB-C boost charger module
+    - Configured for a 2S / 8.4 V battery pack
+    - 3-6 V input; use a regulated 5 V USB-C supply
+    - Battery side pins: BAT and GND
+    - Input side pins: VIN and GND, with a USB-C port
+    - Do not exceed 6 V at USB-C or VIN
+    - USB-C and VIN are alternative inputs; do not power both simultaneously
+
+1 x regulated 5 V buck converter
+    - LM2596 adjustable buck module, set to 5.0 V, rated at least 1 A
+    - PINs IN +, IN-, OUT + and OUT -
+
+1 x SPST power Toggle or Slide switch
+    - 3A 250V
+    - 3 PINs
+    - Electrically an SPDT switch; use COM and one switched terminal
+
+1 x 330 ohm data resistor
+    - Installed between NodeMCU D2 / GPIO4 and WS2812B DIN
+
+1 x 470 uF electrolytic capacitor
+    - Rated at least 10 V
+    - Installed across 5 V and GND near the NodeMCU
+
+1 x 1000 uF electrolytic capacitor
+    - Rated at least 10 V
+    - Installed across 5 V and GND near the WS2812B strip

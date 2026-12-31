@@ -12,7 +12,7 @@ const char* WIFI_SSID = "BAGC_WLAN_2_5";
 const char* WIFI_PASSWORD = "B3thel@12LW";
 
 // FastAPI backend running on your Mac
-const char* SERVER_HOST = "172.16.100.62";
+const char* SERVER_HOST = "172.16.100.50";
 const uint16_t SERVER_PORT = 8001;
 
 // Device identity (must match backend .env)
@@ -34,7 +34,6 @@ Adafruit_NeoPixel strip(
   STRIP_PIN,
   NEO_GRB + NEO_KHZ800
 );
-
 
 // Timing
 const unsigned long HEARTBEAT_INTERVAL = 5000;
@@ -324,7 +323,7 @@ void webSocketEvent(
 
 void manageWiFi() {
 
-  if (WiFi.status() == WL_CONNECTED) {
+  if (WiFi.status() == WL_CONNECTED || websocketConnected) {
 
     if (!wifiConnected) {
 

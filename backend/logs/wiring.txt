@@ -1,0 +1,165 @@
+ATEM TALLY WIRING - CURRENT COMPONENTS
+======================================
+
+Included
+--------
+- Two matched 3.7 V, 2200 mAh Li-ion cells in series
+- PYF-2S-2D 2S BMS/protection board with B+, B-, BM, P+ and P-
+- DDTCCRUB 2S / 8.4 V USB-C boost charger
+- LM2596 adjustable 5 V buck converter
+- Three-pin toggle or slide switch
+- NodeMCU ESP-12E / ESP8266
+- Three-LED WS2812B strip with 5V, DIN and GND wires
+- One 330 ohm data resistor
+- One 470 uF electrolytic capacitor rated at least 10 V
+- One 1000 uF electrolytic capacitor rated at least 10 V
+
+Steps to Connect
+----------------
+
+STEP 1 - Add the Battery-Holder Midpoint Wire
+---------------------------------------------
+The two-cell series holder currently has:
+
+    Red wire   = pack positive
+    Black wire = pack negative
+
+The BMS also needs access to the series connection between the cells.
+With both cells removed from the holder, solder a third insulated wire to
+the holder's internal series junction:
+
+    Cell 1 positive / Cell 2 negative = midpoint wire
+
+Solder only to the holder contact or existing metal jumper, not to a cell.
+After this step, the holder has three wires:
+
+    Red wire      = pack positive
+    Black wire    = pack negative
+    Midpoint wire = connection between the two cells
+
+
+STEP 2 - Connect the Battery Holder to the BMS
+----------------------------------------------
+Connect:
+
+    Battery-holder red wire -----------------> BMS B+
+    Battery-holder black wire ---------------> BMS B-
+    Battery-holder midpoint wire ------------> BMS BM
+
+Before inserting the cells, use a multimeter to confirm that the red and
+black wires are not shorted and that the midpoint wire reaches the internal
+series connection.
+
+Follow any connection-order instructions supplied with the exact BMS.
+Many boards require B- first, then BM, then B+.
+
+
+STEP 3 - Connect the USB-C Charger to the BMS
+---------------------------------------------
+On the battery side of the DDTCCRUB charger, connect:
+
+    Charger BAT -----------------------------> BMS P+
+    Charger GND -----------------------------> BMS P-
+
+Power the charger through its USB-C port using a regulated 5 V supply.
+Do not use USB-C and the VIN/GND input pads at the same time.
+Do not apply more than 6 V to the charger input.
+
+
+STEP 4 - Identify the Three Switch Pins
+---------------------------------------
+The three-pin switch is an SPDT switch with:
+
+    COM    = common pin
+    ON     = pin connected to COM in the chosen ON position
+    UNUSED = the remaining pin
+
+Do not rely only on pin position. Use a multimeter in continuity mode:
+
+1. Select one switch position.
+2. Find the two pins that have continuity.
+3. Move the switch to the other position.
+4. The pin common to both tests is COM.
+5. Choose one outer pin as ON and leave the other unused.
+
+
+STEP 5 - Connect the Switch and LM2596 Input
+-------------------------------------------
+Connect the positive path:
+
+    BMS P+ -> switch COM
+    Switch ON pin -> LM2596 IN+
+
+Connect the negative path:
+
+    BMS P- -------------------------------> LM2596 IN-
+
+Leave the third switch pin disconnected and insulate it.
+
+
+STEP 6 - Adjust the LM2596 to 5.0 V
+----------------------------------
+Do this before connecting the NodeMCU or LED strip:
+
+1. Turn the switch ON.
+2. Measure LM2596 OUT+ to OUT- with a multimeter.
+3. Adjust the LM2596 potentiometer until the output is exactly 5.0 V.
+4. Turn the switch OFF.
+
+
+STEP 7 - Connect NodeMCU and LED Power
+--------------------------------------
+Connect the NodeMCU and LED strip in parallel across the regulated 5 V
+output:
+
+    LM2596 OUT+ -> NodeMCU VIN
+    LM2596 OUT+ -> WS2812B strip 5V
+
+Connect the common ground:
+
+    LM2596 OUT- -> NodeMCU GND
+    LM2596 OUT- -> WS2812B strip GND
+
+Both devices receive the full 5.0 V. Their current consumption is added
+together, so the LM2596 must supply enough current for both devices.
+
+This is not a series connection. Do not wire LM2596 OUT+ through one device
+and then through the other device to OUT-.
+
+
+STEP 8 - Connect the LED Data Wire
+----------------------------------
+Connect:
+
+    NodeMCU D2 / GPIO4 -> 330 ohm resistor -> WS2812B strip DIN
+
+Place the resistor close to the strip DIN connection and keep the data wire
+short.
+
+
+STEP 9 - Connect the Capacitors
+-------------------------------
+Connect the 470 uF capacitor close to the NodeMCU:
+
+    Capacitor positive (+) -> LM2596 OUT+ / NodeMCU VIN
+    Capacitor negative (-) -> LM2596 OUT- / NodeMCU GND
+
+Connect the 1000 uF capacitor close to the LED strip:
+
+    Capacitor positive (+) -> WS2812B 5V
+    Capacitor negative (-) -> WS2812B GND
+
+Both capacitors must be rated for at least 10 V. Check their polarity before
+turning the switch ON.
+
+
+Important Restrictions
+----------------------
+- Do not bypass the BMS when charging or powering the load.
+- Do not connect the raw 2S pack directly to the NodeMCU or LED strip.
+- Do not exceed 6 V at the DDTCCRUB USB-C/VIN input.
+- Do not power USB-C and VIN simultaneously.
+- Do not charge while the tally switch is ON.
+- Without a fuse, prevent all exposed wiring from shorting.
+- Do not leave the first test or charging process unattended.
+- Stop immediately if any cell, wire or module becomes hot.
